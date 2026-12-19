@@ -334,8 +334,8 @@ function Start-Watcher {
     if (-not $owned) { Show-Message $Strings.AlreadyRunning; return }
 
     Limit-LogFile
-    Write-Log 'Started'
-    $script:Tray = New-Object System.Windows.Forms.NotifyIcon -Property @{ Icon = Get-TrayIcon; Text = $AppName; Visible = $true }
+    Write-Log "Started $AppVersion"
+    $script:Tray = New-Object System.Windows.Forms.NotifyIcon -Property @{ Icon = Get-TrayIcon; Text = "$AppName $AppVersion"; Visible = $true }
     try {
         Update-TrayMenu
         $Tray.add_MouseDoubleClick({ if ($_.Button -eq 'Left') { Invoke-Logged { Show-GamePanel } 'Opening the panel' } })

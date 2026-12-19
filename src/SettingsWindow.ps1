@@ -70,7 +70,7 @@ function Set-Language {
 function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     $width = 520
     $values = $Draft.Settings
-    $Form.Text = "$AppName - $($Strings.Settings)"
+    $Form.Text = "$AppName $AppVersion - $($Strings.Settings)"
     $Form.Font = New-Object System.Drawing.Font($Strings.FontName, 9)
     $layout = New-Control 'TableLayoutPanel' $Form @{ ColumnCount = 2; RowCount = 2; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; Padding = '8,8,8,8' }
     $left = New-Stack $layout 'TopDown'
