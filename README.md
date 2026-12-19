@@ -1,0 +1,156 @@
+<div align="center">
+
+<img src="assets/icon.png" width="110" alt="WindowKitty">
+
+# WindowKitty
+
+把窗口置顶，让 Steam 游戏自动以窗口模式打开
+
+Pin any window on top, and open Steam games in a window
+
+### [⬇ 下载 / 下載 / ダウンロード / Download](../../releases/latest/download/WindowKitty.zip)
+
+Windows 10 / 11
+
+</div>
+
+## 简体中文
+
+### 开始使用
+
+1. [下载](../../releases/latest/download/WindowKitty.zip)并解压。
+2. 选一个双击，任务栏右侧出现猫咪就好了：
+   - **WindowKitty-portable**：直接使用，不用安装。
+   - **WindowKitty-install**：安装到电脑，开机自动启动。
+
+> 第一次打开就会自动设置已安装的 Steam 游戏。想改回去：设置 → 恢复游戏原设置并退出。
+
+### 功能
+
+- **窗口置顶**：按 `Ctrl+Alt+T`，再按一次取消。任何窗口都可以。
+- **窗口模式**：游戏自动以窗口打开，大小约为屏幕的 2/3。
+- **外接显示器**：接了外接屏，游戏就在外接屏上打开。
+- **独立显卡**：自动让游戏使用独显。
+
+双击猫咪打开「当前游戏」面板，可以改游戏窗口的大小。右键打开游戏列表和设置，可以单独设置每个游戏、切换语言。
+
+<img src="images/zh-CN/panel.png" width="420" alt="">
+
+<img src="images/zh-CN/list.png" width="760" alt="">
+
+### 注意
+
+- 删除前，先用「恢复游戏原设置并退出」，再删文件夹。安装过的，双击 **WindowKitty-uninstall** 卸载。
+- 带反作弊的游戏只设置显卡，不改窗口。检测不一定完整，联机游戏请自行留意。
+- 不想让工具调整的游戏：在「当前游戏」面板点「忽略该游戏」，或在游戏列表点「忽略」。
+- 工具调整不了的游戏，面板会显示 ✗。这时请在游戏内设置，或用 [Magpie](https://github.com/Blinue/Magpie) 放大。
+- 不联网，不收集数据。
+
+<details>
+<summary><h2>繁體中文</h2></summary>
+
+### 開始使用
+
+1. [下載](../../releases/latest/download/WindowKitty.zip)並解壓縮。
+2. 選一個按兩下，工作列右側出現貓咪就好了：
+   - **WindowKitty-portable**：直接使用，不用安裝。
+   - **WindowKitty-install**：安裝到電腦，開機自動啟動。
+
+> 第一次開啟就會自動設定已安裝的 Steam 遊戲。想改回去：設定 → 恢復遊戲原設定並結束。
+
+### 功能
+
+- **視窗置頂**：按 `Ctrl+Alt+T`，再按一次取消。任何視窗都可以。
+- **視窗模式**：遊戲自動以視窗開啟，大小約為螢幕的 2/3。
+- **外接顯示器**：接了外接螢幕，遊戲就在外接螢幕上開啟。
+- **獨立顯卡**：自動讓遊戲使用獨立顯卡。
+
+按兩下貓咪開啟「目前遊戲」面板，可以調整遊戲視窗的大小。按右鍵開啟遊戲清單和設定，可以個別設定每個遊戲、切換語言。
+
+<img src="images/zh-TW/panel.png" width="420" alt="">
+
+<img src="images/zh-TW/list.png" width="760" alt="">
+
+### 注意
+
+- 刪除前，先用「恢復遊戲原設定並結束」，再刪除資料夾。安裝過的，按兩下 **WindowKitty-uninstall** 解除安裝。
+- 有反作弊的遊戲只設定顯示卡，不改視窗。偵測不一定完整，連線遊戲請自行留意。
+- 不想讓工具調整的遊戲：在「目前遊戲」面板點「忽略此遊戲」，或在遊戲清單點「忽略」。
+- 工具調整不了的遊戲，面板會顯示 ✗。這時請在遊戲內設定，或用 [Magpie](https://github.com/Blinue/Magpie) 放大。
+- 不連網，不收集資料。
+
+</details>
+
+<details>
+<summary><h2>日本語</h2></summary>
+
+### はじめかた
+
+1. [ダウンロード](../../releases/latest/download/WindowKitty.zip)して展開します。
+2. どちらかをダブルクリックします。タスクバーの右側に猫が出たら完了です。
+   - **WindowKitty-portable**：インストールせずにそのまま使えます。
+   - **WindowKitty-install**：パソコンにインストールし、Windows と同時に起動します。
+
+> 初回起動時に、インストール済みの Steam ゲームが自動で設定されます。元に戻すには：設定 → ゲームの設定を元に戻して終了。
+
+### 機能
+
+- **最前面に固定**：`Ctrl+Alt+T` で固定、もう一度押すと解除。どのウィンドウでも使えます。
+- **ウィンドウモード**：ゲームを画面の約 2/3 のウィンドウで開きます。
+- **外部モニター**：接続中なら、ゲームを外部モニターで開きます。
+- **高パフォーマンス GPU**：ゲームに自動で割り当てます。
+
+猫をダブルクリックすると「現在のゲーム」パネルが開き、ウィンドウの大きさを変えられます。右クリックで「ゲーム一覧」と「設定」を開き、ゲームごとの設定や言語の切り替えができます。
+
+<img src="images/ja-JP/panel.png" width="420" alt="">
+
+<img src="images/ja-JP/list.png" width="760" alt="">
+
+### 注意
+
+- 削除する前に「ゲームの設定を元に戻して終了」を実行してください。インストールした場合は、**WindowKitty-uninstall** をダブルクリックしてアンインストールします。
+- アンチチート搭載ゲームは GPU だけを設定し、ウィンドウは変更しません。検出は完全ではないので、オンラインゲームではご注意ください。
+- 調整しないでほしいゲームは、「現在のゲーム」パネルの「このゲームは対象外にする」か、ゲーム一覧の「対象外にする」で除外できます。
+- 調整できないゲームでは、パネルに ✗ が表示されます。その場合はゲーム内の設定か、[Magpie](https://github.com/Blinue/Magpie) での拡大を試してください。
+- 通信もデータ収集もしません。
+
+</details>
+
+<details>
+<summary><h2>English</h2></summary>
+
+### Get started
+
+1. [Download](../../releases/latest/download/WindowKitty.zip) and extract the ZIP file.
+2. Double-click one of these. You are ready when the cat appears at the right end of the taskbar.
+   - **WindowKitty-portable**: use it right away, without installing.
+   - **WindowKitty-install**: install it and start it with Windows.
+
+> The first start sets up your installed Steam games automatically. To undo this: Settings → Restore games and exit.
+
+### Features
+
+- **Pin a window**: press `Ctrl+Alt+T`, and again to release it. Works with any window.
+- **Windowed games**: games open in a window, about 2/3 of the screen.
+- **External monitor**: games open there if one is connected.
+- **High-performance GPU**: games use it automatically.
+
+Double-click the cat to open the "Current game" panel and resize the game window. Right-click it to open the game list, where each game can be set up, and the settings, where you can also change the language.
+
+<img src="images/en-US/panel.png" width="420" alt="">
+
+<img src="images/en-US/list.png" width="760" alt="">
+
+### Good to know
+
+- Before you delete it, use "Restore games and exit". If you installed it, double-click **WindowKitty-uninstall** instead.
+- For games with anti-cheat only the GPU is set, never the window. Detection is not perfect, so take care with online games.
+- To keep the tool away from a game, click "Leave this game alone" in the "Current game" panel, or "Leave alone" in the game list.
+- If the tool cannot adjust a game, the panel shows ✗. Then use the settings of the game, or enlarge it with [Magpie](https://github.com/Blinue/Magpie).
+- No network access, no data collection.
+
+</details>
+
+---
+
+[MIT License](LICENSE)
