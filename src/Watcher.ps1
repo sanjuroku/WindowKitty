@@ -42,7 +42,7 @@ function Invoke-Scan([string]$Reason, [string[]]$GameFolders) {
     try {
         $scanFolders = @(Get-ScanFolders)
         $searchFolders = if ($GameFolders) { $GameFolders } else { $scanFolders }
-        $changed = @(Set-GpuPreference (Find-GameExecutables $searchFolders))
+        if ($Settings.HighGpuGames) { $changed = @(Set-GpuPreference (Find-GameExecutables $searchFolders)) }   # when off, games set earlier stay as they are
         if ($changed.Count) {
             Write-Log "$Reason, high-performance GPU: $(($changed | Split-Path -Leaf) -join '; ')"
             $names = @($changed | ForEach-Object { Split-Path -Leaf (Get-GameFolder $_ $scanFolders) } | Sort-Object -Unique)

@@ -81,6 +81,8 @@
     EveryHours = '每 {0} 小时'
     BackupKeep = '自动备份保留份数：'
     AutoStart = '开机自动启动'
+    HighGpuGames = '自动让游戏使用独显'
+    HighGpuNote = '取消勾选后，已设置的游戏保持不变，可在游戏列表里修改。'
     NotifyNewGames = '设置新游戏后弹出通知'
     ScanScope = '扫描范围'
     SteamLibraries = 'Steam 库（自动识别）：'

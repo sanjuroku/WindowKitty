@@ -81,6 +81,8 @@
     EveryHours = '{0} 時間ごと'
     BackupKeep = '自動バックアップの保存数：'
     AutoStart = 'Windows 起動時に自動で開始'
+    HighGpuGames = 'ゲームに高パフォーマンス GPU を自動で割り当てる'
+    HighGpuNote = 'オフにしても、設定済みのゲームはそのままです。ゲーム一覧で変更できます。'
     NotifyNewGames = '新しいゲームを設定したら通知する'
     ScanScope = 'ゲームフォルダー'
     SteamLibraries = 'Steam ライブラリ（自動検出）：'

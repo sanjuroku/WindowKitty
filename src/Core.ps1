@@ -1,7 +1,7 @@
 ﻿# Paths, settings, localized strings and logging.
 
 $AppName = 'WindowKitty'
-$AppVersion = '1.0.0'
+$AppVersion = '1.1.0'
 $AppId = 'WindowKitty'     # folder, registry key and lock
 $InstallDir = Join-Path $env:LOCALAPPDATA $AppId
 $IsInstalled = Test-Path -LiteralPath "$InstallDir\src\WindowKitty.ps1"
@@ -33,6 +33,7 @@ $DefaultSettings = [ordered]@{
     FullScanHours       = 3       # 0 = off
     SkipWallpaperEngine = $true
     BackupKeep          = 20
+    HighGpuGames        = $true
     WindowedGames       = $true
     PreferExternal      = $true
     ShowPanel           = $true

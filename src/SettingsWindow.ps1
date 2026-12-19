@@ -29,6 +29,7 @@ function Read-SettingsDraft($Inputs) {
             FullScanHours       = $ScanChoices[$Inputs.Scan.SelectedIndex]
             SkipWallpaperEngine = $Inputs.Wallpaper.Checked
             BackupKeep          = [int]$Inputs.Backup.Value
+            HighGpuGames        = $Inputs.Gpu.Checked
             WindowedGames       = $Inputs.Windowed.Checked
             PreferExternal      = $Inputs.External.Checked
             ShowPanel           = $Inputs.Panel.Checked
@@ -92,6 +93,8 @@ function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     $Inputs.AutoStart = New-CheckBox $group $Strings.AutoStart $Draft.AutoStart
     $Inputs.AutoStart.Enabled = $IsInstalled
     $Inputs.Notify = New-CheckBox $group $Strings.NotifyNewGames $values.NotifyNewGames
+    $Inputs.Gpu = New-CheckBox $group $Strings.HighGpuGames $values.HighGpuGames
+    $null = New-Note $group $Strings.HighGpuNote $width
 
     $group = New-Group $left $Strings.ScanScope ($width + 26)
     $null = New-Label $group $Strings.SteamLibraries

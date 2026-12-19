@@ -81,6 +81,8 @@
     EveryHours = 'Every {0} h'
     BackupKeep = 'Automatic backups to keep:'
     AutoStart = 'Start with Windows'
+    HighGpuGames = 'Set games to the high-performance GPU'
+    HighGpuNote = 'Turning this off keeps the games that are set up already. You can change them in the game list.'
     NotifyNewGames = 'Notify me when a new game was set up'
     ScanScope = 'Game folders'
     SteamLibraries = 'Steam libraries (found automatically):'
