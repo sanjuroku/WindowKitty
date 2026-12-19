@@ -97,7 +97,10 @@
     WindowedNote = '視窗大小約為螢幕的 2/3。部分遊戲會先全螢幕，幾秒後切換為視窗。
 啟動後可手動切換全螢幕，不會被改回。
 取消勾選後，恢復遊戲原本的設定。'
-    PreferExternal = '優先在外接顯示器上開啟遊戲'
+    GameScreen = '遊戲在哪個螢幕上開啟：'
+    ScreenExternal = '外接顯示器（自動）'
+    ScreenPrimaryChoice = '主螢幕'
+    ScreenAbsent = '已選的顯示器（未連接）'
     ShowPanel = '遊戲啟動時自動顯示「目前遊戲」面板'
     HotKey = '快速鍵：'
     PinNote = '按一次置頂目前視窗，再按一次取消。也可在系統匣選單中選擇視窗。'
@@ -146,6 +149,11 @@
     SizeFormat = '請選擇大小，或輸入寬x高，例如 1920x1080。'
     SizeRange = '請輸入 320×240 到 {0}×{1} 之間的大小。'
     NoOtherScreen = '未偵測到其他螢幕。'
+    BuiltInScreen = '內建螢幕'
+    ScreenLeft = '左'
+    ScreenRight = '右'
+    ScreenAbove = '上'
+    ScreenBelow = '下'
     PanelAntiCheat = '此遊戲有反作弊，不處理視窗。'
     PanelIgnored = '已忽略此遊戲，不自動調整視窗。'
     PanelKeepFullscreen = '已設為「保持全螢幕」，不處理視窗。'

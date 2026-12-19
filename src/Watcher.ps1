@@ -139,7 +139,7 @@ function New-TrackedGame([int]$ProcessId) {
     if ($game.AntiCheat) { Write-Log "Game with anti-cheat, window left alone: $path" }
     if ($now -lt $game.Deadline) {
         $game.Windowed = -not $Settings.WindowedGames -or (Test-KeepFullscreen $path (Get-ListEntries $FullscreenFile))
-        $game.Screen = Get-ExternalScreen
+        $game.Screen = Get-TargetScreen
     }
     $game
 }

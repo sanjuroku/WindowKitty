@@ -79,6 +79,8 @@ function Show-GamePanel([switch]$Auto) {
         Set-PanelNote $Strings.SizeReset
     } })
     $Panel.Move.add_Click({ Invoke-PanelAction { Move-GameToOtherScreen $args[0] } })
+    $Panel.ScreenMenu = New-Object System.Windows.Forms.ContextMenuStrip
+    $form.add_FormClosed({ $Panel.ScreenMenu.Dispose() })
     $Panel.Pin.add_Click({ Invoke-PanelAction { Switch-WindowPin $args[0].Window } })
     $Panel.Ignore.add_Click({ Invoke-PanelAction { Switch-GameIgnored $args[0] } })
     $Panel.ShowBox.add_CheckedChanged({
@@ -103,11 +105,25 @@ function Set-PanelLocation {
 
 function Move-GameToOtherScreen($Game) {
     if ($Game.AntiCheat) { Set-PanelNote $Strings.PanelAntiCheat; return }
-    $current = [System.Windows.Forms.Screen]::FromHandle($Game.Window).DeviceName
-    $other = [System.Windows.Forms.Screen]::AllScreens | Where-Object { $_.DeviceName -ne $current } | Select-Object -First 1
-    if (-not $other) { Set-PanelNote $Strings.NoOtherScreen; return }
+    $current = [System.Windows.Forms.Screen]::FromHandle($Game.Window)
+    $others = @([System.Windows.Forms.Screen]::AllScreens | Where-Object DeviceName -ne $current.DeviceName | Sort-Object { $_.Bounds.X }, { $_.Bounds.Y })
+    if (-not $others.Count) { Set-PanelNote $Strings.NoOtherScreen; return }
+    if ($others.Count -eq 1) { Move-GameToScreen $Game $others[0]; return }
+    # With more monitors, the user chooses one
+    $menu = $Panel.ScreenMenu
+    foreach ($item in @($menu.Items)) { $item.Dispose() }
+    $monitors = Get-ScreenMonitors
+    foreach ($screen in $others) {
+        $item = $menu.Items.Add((Get-ScreenDescription $screen $monitors $current))
+        $item.Tag = $screen
+        $item.add_Click({ $target = $this.Tag; Invoke-PanelAction { Move-GameToScreen $args[0] $target } })
+    }
+    $menu.Show($Panel.Move, 0, $Panel.Move.Height)
+}
+
+function Move-GameToScreen($Game, $Screen) {
     $Panel.Note = $null
-    $null = $WindowApi::MoveToScreen($Game.Window, $other)
+    $null = $WindowApi::MoveToScreen($Game.Window, $Screen)
 }
 
 # The automatic steps stop at once; the panel buttons keep working.

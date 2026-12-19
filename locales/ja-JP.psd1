@@ -97,7 +97,10 @@
     WindowedNote = 'ウィンドウは画面の約 2/3 の大きさです。最初は全画面で、数秒後に切り替わるゲームもあります。
 起動後に手動で全画面にしても元に戻されません。
 オフにすると、ゲームの元の設定に戻ります。'
-    PreferExternal = '外部モニターでゲームを開く'
+    GameScreen = 'ゲームを開くモニター：'
+    ScreenExternal = '外部モニター（自動）'
+    ScreenPrimaryChoice = 'メインモニター'
+    ScreenAbsent = '選んだモニター（未接続）'
     ShowPanel = 'ゲーム起動時に「現在のゲーム」パネルを表示する'
     HotKey = 'ショートカットキー：'
     PinNote = '1 回押すと現在のウィンドウを最前面に固定、もう 1 回押すと解除します。トレイメニューからも選べます。'
@@ -146,6 +149,11 @@
     SizeFormat = 'サイズを選ぶか、1920x1080 のように入力してください。'
     SizeRange = '320×240 から {0}×{1} までのサイズを入力してください。'
     NoOtherScreen = '他のモニターが見つかりません。'
+    BuiltInScreen = '内蔵ディスプレイ'
+    ScreenLeft = '左'
+    ScreenRight = '右'
+    ScreenAbove = '上'
+    ScreenBelow = '下'
     PanelAntiCheat = 'アンチチート搭載ゲームのため、ウィンドウは変更しません。'
     PanelIgnored = '対象外に設定されているため、ウィンドウは自動調整しません。'
     PanelKeepFullscreen = '「全画面のまま」に設定されているため、変更しません。'

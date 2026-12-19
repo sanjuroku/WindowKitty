@@ -31,7 +31,7 @@ function Read-SettingsDraft($Inputs) {
             BackupKeep          = [int]$Inputs.Backup.Value
             HighGpuGames        = $Inputs.Gpu.Checked
             WindowedGames       = $Inputs.Windowed.Checked
-            PreferExternal      = $Inputs.External.Checked
+            GameScreen          = $Inputs.ScreenIds[$Inputs.Screen.SelectedIndex]
             ShowPanel           = $Inputs.Panel.Checked
             TopKey              = @($HotKeys.Keys)[$Inputs.HotKey.SelectedIndex]
         }
@@ -118,7 +118,13 @@ function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     $group = New-Group $right $Strings.WindowAndMonitor ($width + 26)
     $Inputs.Windowed = New-CheckBox $group $Strings.WindowedGames $values.WindowedGames
     $null = New-Note $group $Strings.WindowedNote $width
-    $Inputs.External = New-CheckBox $group $Strings.PreferExternal $values.PreferExternal
+    $monitors = Get-ScreenMonitors
+    $screens = @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { $_.Bounds.X }, { $_.Bounds.Y })
+    $Inputs.ScreenIds = @('External', 'Primary') + @($screens | ForEach-Object { $WindowApi::GetMonitorId($_.DeviceName) })
+    $names = @($Strings.ScreenExternal, $Strings.ScreenPrimaryChoice) + @($screens | ForEach-Object { Get-ScreenDescription $_ $monitors })
+    if ($Inputs.ScreenIds -notcontains $values.GameScreen) { $Inputs.ScreenIds += $values.GameScreen; $names += $Strings.ScreenAbsent }
+    $Inputs.Screen = New-ChoiceRow $group $Strings.GameScreen $names ([Array]::IndexOf($Inputs.ScreenIds, [string]$values.GameScreen))
+    $Inputs.Screen.Width = 250
     $Inputs.Panel = New-CheckBox $group $Strings.ShowPanel $values.ShowPanel
 
     $group = New-Group $right $Strings.PinWindow ($width + 26)

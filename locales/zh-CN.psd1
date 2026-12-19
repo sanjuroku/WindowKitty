@@ -97,7 +97,10 @@
     WindowedNote = '窗口大小约为屏幕的 2/3。部分游戏会先全屏，几秒后切换为窗口。
 启动后可手动切换全屏，不会被改回。
 取消勾选后，恢复游戏原来的设置。'
-    PreferExternal = '优先在外接显示器上打开游戏'
+    GameScreen = '游戏在哪块屏幕上打开：'
+    ScreenExternal = '外接显示器（自动）'
+    ScreenPrimaryChoice = '主屏幕'
+    ScreenAbsent = '已选的显示器（未连接）'
     ShowPanel = '游戏启动时自动显示「当前游戏」面板'
     HotKey = '快捷键：'
     PinNote = '按一次置顶当前窗口，再按一次取消。也可在托盘菜单中选择窗口。'
@@ -146,6 +149,11 @@
     SizeFormat = '请选择大小，或输入宽x高，例如 1920x1080。'
     SizeRange = '请输入 320×240 到 {0}×{1} 之间的大小。'
     NoOtherScreen = '未检测到其他屏幕。'
+    BuiltInScreen = '内置屏幕'
+    ScreenLeft = '左'
+    ScreenRight = '右'
+    ScreenAbove = '上'
+    ScreenBelow = '下'
     PanelAntiCheat = '此游戏带反作弊，不处理窗口。'
     PanelIgnored = '已忽略此游戏，不自动调整窗口。'
     PanelKeepFullscreen = '已设为「保持全屏」，不处理窗口。'

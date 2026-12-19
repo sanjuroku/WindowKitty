@@ -18,22 +18,50 @@ $InternalConnections = 6, 11, 13, 2147483648   # LVDS, embedded DisplayPort, emb
 
 # ---- Screens ----
 
+# The monitor of each screen, by device name: whether it is built in, and the name the monitor reports
+function Get-ScreenMonitors {
+    $names = @{}
+    Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorID -ErrorAction SilentlyContinue |
+        ForEach-Object { $names[$_.InstanceName] = -join ($_.UserFriendlyName | Where-Object { $_ } | ForEach-Object { [char]$_ }) }
+    $connections = @(Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorConnectionParams | Where-Object Active)
+    $monitors = @{}
+    foreach ($screen in [System.Windows.Forms.Screen]::AllScreens) {
+        $id = $WindowApi::GetMonitorId($screen.DeviceName)
+        $connection = $connections | Where-Object { $id.IndexOf(($_.InstanceName -replace '_\d+$').Replace('\', '#') + '#', [StringComparison]::OrdinalIgnoreCase) -ge 0 } | Select-Object -First 1
+        if ($connection) {
+            $monitors[$screen.DeviceName] = [pscustomobject]@{ Internal = [uint32]$connection.VideoOutputTechnology -in $InternalConnections; Name = $names[$connection.InstanceName] }
+        }
+    }
+    $monitors
+}
+
 # The external monitor, preferring the primary one, then the largest
 function Get-ExternalScreen {
-    if (-not $Settings.PreferExternal) { return }
     try {
-        $ids = @(Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorConnectionParams |
-            Where-Object { $_.Active -and [uint32]$_.VideoOutputTechnology -notin $InternalConnections } |
-            ForEach-Object { ($_.InstanceName -replace '_\d+$').Replace('\', '#') })
-        [System.Windows.Forms.Screen]::AllScreens | Where-Object {
-            $monitor = $WindowApi::GetMonitorId($_.DeviceName)
-            $ids | Where-Object { $monitor.IndexOf("$_#", [StringComparison]::OrdinalIgnoreCase) -ge 0 }
-        } | Sort-Object { -not $_.Primary }, { -$_.Bounds.Width * $_.Bounds.Height } | Select-Object -First 1
+        $monitors = Get-ScreenMonitors
+        [System.Windows.Forms.Screen]::AllScreens | Where-Object { $monitors[$_.DeviceName] -and -not $monitors[$_.DeviceName].Internal } |
+            Sort-Object { -not $_.Primary }, { -$_.Bounds.Width * $_.Bounds.Height } | Select-Object -First 1
     } catch { Write-Log "External monitor detection failed: $($_.Exception.Message)" }
 }
 
+# E.g. "DELL U2720Q · 2560×1440 · right"; the side, seen from screen From, is only given with From
+function Get-ScreenDescription($Screen, $Monitors, $From) {
+    $monitor = $Monitors[$Screen.DeviceName]
+    $name = if ($monitor.Internal) { $Strings.BuiltInScreen } else { $monitor.Name }
+    $size = "$($Screen.Bounds.Width)$([char]0xD7)$($Screen.Bounds.Height)"
+    if (-not $From) { return (@($name, $size) | Where-Object { $_ }) -join " $([char]0xB7) " }
+    $dx = $Screen.Bounds.X + $Screen.Bounds.Width / 2 - $From.Bounds.X - $From.Bounds.Width / 2
+    $dy = $Screen.Bounds.Y + $Screen.Bounds.Height / 2 - $From.Bounds.Y - $From.Bounds.Height / 2
+    $side = if ([Math]::Abs($dx) -ge [Math]::Abs($dy)) { if ($dx -lt 0) { $Strings.ScreenLeft } else { $Strings.ScreenRight } }
+            elseif ($dy -lt 0) { $Strings.ScreenAbove } else { $Strings.ScreenBelow }
+    (@($name, $size, $side) | Where-Object { $_ }) -join " $([char]0xB7) "
+}
+
+# The screen chosen in the settings; a chosen monitor that is not connected counts as 'External'
 function Get-TargetScreen {
-    $screen = Get-ExternalScreen
+    if ($Settings.GameScreen -eq 'Primary') { return [System.Windows.Forms.Screen]::PrimaryScreen }
+    $screen = [System.Windows.Forms.Screen]::AllScreens | Where-Object { $WindowApi::GetMonitorId($_.DeviceName) -eq $Settings.GameScreen } | Select-Object -First 1
+    if (-not $screen) { $screen = Get-ExternalScreen }
     if ($screen) { $screen } else { [System.Windows.Forms.Screen]::PrimaryScreen }
 }
 

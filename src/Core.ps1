@@ -1,7 +1,7 @@
 ﻿# Paths, settings, localized strings and logging.
 
 $AppName = 'WindowKitty'
-$AppVersion = '1.1.0'
+$AppVersion = '1.2.0'
 $AppId = 'WindowKitty'     # folder, registry key and lock
 $InstallDir = Join-Path $env:LOCALAPPDATA $AppId
 $IsInstalled = Test-Path -LiteralPath "$InstallDir\src\WindowKitty.ps1"
@@ -35,7 +35,7 @@ $DefaultSettings = [ordered]@{
     BackupKeep          = 20
     HighGpuGames        = $true
     WindowedGames       = $true
-    PreferExternal      = $true
+    GameScreen          = 'External'   # 'External', 'Primary' or the id of a monitor
     ShowPanel           = $true
     TopKey              = 'Ctrl+Alt+T'
 }
@@ -68,6 +68,7 @@ function Get-Settings {
     }
     if (-not $HotKeys.Contains([string]$values.TopKey)) { $values.TopKey = $DefaultSettings.TopKey }
     if (-not $Languages.Contains([string]$values.Language)) { $values.Language = 'auto' }
+    if ($null -eq $saved.GameScreen -and $saved.PreferExternal -eq $false) { $values.GameScreen = 'Primary' }   # the checkbox of 1.1.0 and earlier
     [pscustomobject]$values
 }
 
