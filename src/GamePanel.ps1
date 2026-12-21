@@ -149,7 +149,7 @@ function Set-PanelGameSize($Game) {
         }
         if ($Panel.Keep.Checked) { Set-ChosenSize $Game.Folder $width $height; $Panel.SavedAt = [DateTime]::MinValue }
     }
-    $Game.Windowed = $true   # the automatic steps must not undo this
+    $Game.Windowed = $Game.Sized = $true   # the automatic steps must not undo this
     $Game.Fit = $false
     $Game.SizeCheck = $null
     if ($fullscreen) { $null = $WindowApi::MakeBorderless($Game.Window) }

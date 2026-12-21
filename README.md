@@ -32,7 +32,7 @@ Windows 10 / 11
 - **外接显示器**：接了外接屏，游戏就在外接屏上打开，也可以在设置里指定屏幕。
 - **独立显卡**：自动让游戏使用独显（可在设置里关闭）。
 
-双击猫咪打开「当前游戏」面板，可以改游戏窗口的大小。右键打开游戏列表和设置，可以单独设置每个游戏、切换语言。
+双击猫咪打开「当前游戏」面板，可以改游戏窗口的大小并记住，下次启动会自动用上。右键打开游戏列表和设置，可以单独设置每个游戏、切换语言。
 
 <img src="images/zh-CN/panel.png" width="420" alt="">
 
@@ -65,7 +65,7 @@ Windows 10 / 11
 - **外接顯示器**：接了外接螢幕，遊戲就在外接螢幕上開啟，也可以在設定裡指定螢幕。
 - **獨立顯卡**：自動讓遊戲使用獨立顯卡（可在設定裡關閉）。
 
-按兩下貓咪開啟「目前遊戲」面板，可以調整遊戲視窗的大小。按右鍵開啟遊戲清單和設定，可以個別設定每個遊戲、切換語言。
+按兩下貓咪開啟「目前遊戲」面板，可以調整遊戲視窗的大小並記住，下次啟動會自動套用。按右鍵開啟遊戲清單和設定，可以個別設定每個遊戲、切換語言。
 
 <img src="images/zh-TW/panel.png" width="420" alt="">
 
@@ -100,7 +100,7 @@ Windows 10 / 11
 - **外部モニター**：接続中なら、ゲームを外部モニターで開きます。設定でモニターを指定することもできます。
 - **高パフォーマンス GPU**：ゲームに自動で割り当てます（設定でオフにできます）。
 
-猫をダブルクリックすると「現在のゲーム」パネルが開き、ウィンドウの大きさを変えられます。右クリックで「ゲーム一覧」と「設定」を開き、ゲームごとの設定や言語の切り替えができます。
+猫をダブルクリックすると「現在のゲーム」パネルが開き、ウィンドウの大きさを変えられます。保存した大きさは次回の起動時に自動で反映されます。右クリックで「ゲーム一覧」と「設定」を開き、ゲームごとの設定や言語の切り替えができます。
 
 <img src="images/ja-JP/panel.png" width="420" alt="">
 
@@ -135,7 +135,7 @@ Windows 10 / 11
 - **External monitor**: games open there if one is connected, or on the monitor chosen in the settings.
 - **High-performance GPU**: games use it automatically (can be turned off in the settings).
 
-Double-click the cat to open the "Current game" panel and resize the game window. Right-click it to open the game list, where each game can be set up, and the settings, where you can also change the language.
+Double-click the cat to open the "Current game" panel and resize the game window. A size you keep is set again at the next start. Right-click it to open the game list, where each game can be set up, and the settings, where you can also change the language.
 
 <img src="images/en-US/panel.png" width="420" alt="">
 

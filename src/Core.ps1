@@ -1,7 +1,7 @@
 ﻿# Paths, settings, localized strings and logging.
 
 $AppName = 'WindowKitty'
-$AppVersion = '1.2.1'
+$AppVersion = '1.2.2'
 $AppId = 'WindowKitty'     # folder, registry key and lock
 $InstallDir = Join-Path $env:LOCALAPPDATA $AppId
 $IsInstalled = Test-Path -LiteralPath "$InstallDir\src\WindowKitty.ps1"

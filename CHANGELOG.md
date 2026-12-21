@@ -1,5 +1,12 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 1.2.2 (2026-12-22)
+
+- 修复：在面板里保存的窗口大小，下次启动游戏时可能没有自动应用。现在启动后约 2 秒就会应用，点开面板不会打断它；游戏没有反应或自己改回去时会多试几次。
+- 修正：在面板裡儲存的視窗大小，下次啟動遊戲時可能沒有自動套用。現在啟動後約 2 秒就會套用，點開面板不會打斷它；遊戲沒有反應或自己改回去時會多試幾次。
+- 修正：パネルで保存したウィンドウサイズが、次回のゲーム起動時に反映されないことがありました。起動の約 2 秒後に反映され、パネルを操作しても中断されません。ゲームが応答しない場合や元のサイズに戻す場合は、数回やり直します。
+- Fixed: a window size saved in the panel was sometimes not used at the next start of the game. It is now set about 2 seconds after the start, clicking the panel no longer interrupts it, and it is tried again if the game does not react or changes the size back.
+
 ## 1.2.1 (2026-12-20)
 
 - 设置窗口标题、托盘图标提示和日志里显示版本号，并附上更新记录。
