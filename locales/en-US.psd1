@@ -20,8 +20,9 @@
     AlreadyRunning = 'It is already running. Look for the cat at the right end of the taskbar; it may be behind the ^ arrow.'
     StatusCount = 'Games on the high-performance GPU: {0}'
     Exit = 'Exit'
-    RestoreAndExit = 'Restore games and exit'
-    ConfirmRestore = 'This restores the window settings that were changed and sets all games back to "Let Windows decide". Afterwards the tool exits. Continue?'
+    RestoreAndExit = 'Undo everything and exit'
+    ConfirmRestore = 'This restores the window settings that were changed and sets all games back to "Let Windows decide". Start with Windows is turned off and the tool exits. Continue?'
+    OriginalsKept = 'Some games may be running and were not restored. Close them, open WindowKitty again and undo everything once more before you delete the folder.'
     GpuChanged = 'Now using the high-performance GPU'
     WindowedChanged = 'Now starting windowed'
 
@@ -175,11 +176,6 @@
     Updated = 'Updated to version {0}'
 
     # Console
-    Installing = 'Installing...'
-    Installed = '{0} is installed and running. Look for the cat at the right end of the taskbar; it may be behind the ^ arrow.'
-    AskRestore = 'Restore the original window and GPU settings of your games? (Y/n)'
-    Uninstalled = '{0} has been removed.'
-    OriginalsKept = 'Some games were not restored. Their original values are kept in {0}'
     PreviewResult = '{0} programs would be set to the high-performance GPU. Nothing was changed.'
     UndoResult = '{0} programs were set back to "Let Windows decide".'
 }

@@ -177,9 +177,8 @@ function Complete-UpdateDownload([string]$Problem) {
 function Install-Update([string]$Source, [string]$Version) {
     $core = Get-Content -LiteralPath "$Source\src\Core.ps1" -Raw -Encoding UTF8
     if (-not $core.Contains("`$AppVersion = '$Version'")) { throw 'The download is not the expected version.' }
-    $installed = $RootDir -eq $InstallDir
-    $names = if ($installed) { @($ProgramItems) + "$AppName-portable.vbs" } else { (Get-ChildItem -LiteralPath $Source).Name }
-    $missing = @($names) + "$AppName-portable.vbs" | Where-Object { -not (Test-Path -LiteralPath "$Source\$_") }
+    $names = (Get-ChildItem -LiteralPath $Source).Name
+    $missing = "$AppName.exe", 'src', 'assets', 'locales' | Where-Object { -not (Test-Path -LiteralPath "$Source\$_") }
     if ($missing) { throw "The download is incomplete: $($missing -join ', ')" }
 
     $backup = "$RootDir\old-version"
@@ -188,24 +187,19 @@ function Install-Update([string]$Source, [string]$Version) {
     $replaced = @()
     try {
         foreach ($name in $names) {
-            $target = if ($installed -and $name -like '*-portable.vbs') { Split-Path -Leaf $Launcher } else { $name }
-            if (Test-Path -LiteralPath "$RootDir\$target") { [IO.Directory]::Move("$RootDir\$target", "$backup\$target") }   # all or nothing, unlike Move-Item
-            $replaced += $target
-            Copy-Item -LiteralPath "$Source\$name" -Destination "$RootDir\$target" -Recurse
+            if (Test-Path -LiteralPath "$RootDir\$name") { [IO.Directory]::Move("$RootDir\$name", "$backup\$name") }   # all or nothing, unlike Move-Item
+            $replaced += $name
+            Copy-Item -LiteralPath "$Source\$name" -Destination "$RootDir\$name" -Recurse
         }
     } catch {
-        foreach ($target in $replaced) {
-            Remove-Files "$RootDir\$target"
-            if (Test-Path -LiteralPath "$backup\$target") { [IO.Directory]::Move("$backup\$target", "$RootDir\$target") }
+        foreach ($name in $replaced) {
+            Remove-Files "$RootDir\$name"
+            if (Test-Path -LiteralPath "$backup\$name") { [IO.Directory]::Move("$backup\$name", "$RootDir\$name") }
         }
         Remove-Files $backup
         throw
     }
     Invoke-Logged { Remove-Files $backup } 'Removing the old version'
-    if ($installed) { Invoke-Logged { Set-ItemProperty -Path $UninstallKey -Name DisplayVersion -Value $Version } 'Updating the entry in the installed apps' }
 }
 
-function Restart-App {
-    $file = if ($RootDir -eq $InstallDir) { $Launcher } else { "$RootDir\$AppName-portable.vbs" }
-    Start-Process "$env:SystemRoot\System32\wscript.exe" -ArgumentList "`"$file`""
-}
+function Restart-App { Start-Process $Launcher }

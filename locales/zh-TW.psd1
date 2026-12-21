@@ -20,8 +20,9 @@
     AlreadyRunning = '已在執行，請在工作列右側查看貓咪圖示（可能收在 ^ 裡）。'
     StatusCount = '已為 {0} 個遊戲啟用獨立顯卡'
     Exit = '結束'
-    RestoreAndExit = '恢復遊戲原設定並結束'
-    ConfirmRestore = '將恢復更動過的視窗設定，並把所有遊戲的顯示卡改回「由 Windows 決定」，然後結束。要繼續嗎？'
+    RestoreAndExit = '全部還原並結束'
+    ConfirmRestore = '將恢復更動過的視窗設定，並把所有遊戲的顯示卡改回「由 Windows 決定」，同時關閉開機自動啟動，然後結束。要繼續嗎？'
+    OriginalsKept = '部分遊戲可能正在執行，沒有還原。請先關閉遊戲，再開啟 WindowKitty 還原一次，然後再刪除資料夾。'
     GpuChanged = '已設為使用獨立顯卡'
     WindowedChanged = '已設為視窗模式'
 
@@ -177,11 +178,6 @@
     Updated = '已更新到 {0}'
 
     # Console
-    Installing = '正在安裝…'
-    Installed = '{0} 已安裝並執行。請在工作列右側查看貓咪圖示（可能收在 ^ 裡）。'
-    AskRestore = '要將遊戲的視窗和顯示卡設定恢復原狀嗎？(Y/n)'
-    Uninstalled = '{0} 已解除安裝。'
-    OriginalsKept = '部分遊戲沒有恢復，原本的設定保留在 {0}'
     PreviewResult = '會將以上 {0} 個程式設為使用獨立顯卡。沒有修改任何設定。'
     UndoResult = '已將 {0} 個程式改回「由 Windows 決定」。'
 }

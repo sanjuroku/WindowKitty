@@ -1,12 +1,10 @@
 ﻿# Paths, settings, localized strings and logging.
 
 $AppName = 'WindowKitty'
-$AppVersion = '1.3.2'
+$AppVersion = '2.0.0'
 $ProjectPage = 'https://github.com/sanjuroku/WindowKitty'
-$AppId = 'WindowKitty'     # folder, registry key and lock
-$InstallDir = Join-Path $env:LOCALAPPDATA $AppId
-$IsInstalled = Test-Path -LiteralPath "$InstallDir\src\WindowKitty.ps1"
-$DataDir = if ($IsInstalled) { $InstallDir } else { Join-Path $RootDir 'data' }   # portable unless installed
+$AppId = 'WindowKitty'     # registry key and lock
+$DataDir = Join-Path $RootDir 'data'
 $MutexName = "Local\$AppId"
 
 # Keeps error messages in the log English.

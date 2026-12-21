@@ -20,8 +20,9 @@
     AlreadyRunning = 'すでに起動しています。タスクバー右側の猫アイコンを確認してください（^ の中にある場合があります）。'
     StatusCount = '高パフォーマンス GPU のゲーム：{0} 本'
     Exit = '終了'
-    RestoreAndExit = 'ゲームの設定を元に戻して終了'
-    ConfirmRestore = '変更したウィンドウ設定を元に戻し、すべてのゲームの GPU を「Windows が決定」に戻してから終了します。続けますか？'
+    RestoreAndExit = 'すべて元に戻して終了'
+    ConfirmRestore = '変更したウィンドウ設定を元に戻し、すべてのゲームの GPU を「Windows が決定」に戻し、自動起動をオフにしてから終了します。続けますか？'
+    OriginalsKept = '実行中のため元に戻せなかったゲームがあります。ゲームを終了し、WindowKitty をもう一度開いて元に戻してから、フォルダーを削除してください。'
     GpuChanged = '高パフォーマンス GPU に設定しました'
     WindowedChanged = 'ウィンドウモードに設定しました'
 
@@ -177,11 +178,6 @@
     Updated = '{0} に更新しました'
 
     # Console
-    Installing = 'インストールしています…'
-    Installed = '{0} をインストールして起動しました。タスクバー右側の猫アイコンを確認してください（^ の中にある場合があります）。'
-    AskRestore = 'ゲームのウィンドウと GPU の設定を元に戻しますか？(Y/n)'
-    Uninstalled = '{0} をアンインストールしました。'
-    OriginalsKept = '一部のゲームは元に戻していません。元の設定は {0} に残っています'
     PreviewResult = '上記 {0} 個のプログラムが高パフォーマンス GPU の対象です。設定は変更していません。'
     UndoResult = '{0} 個のプログラムを「Windows が決定」に戻しました。'
 }

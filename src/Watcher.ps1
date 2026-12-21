@@ -361,10 +361,11 @@ function Update-AfterSettings {
     if (Test-WindowOpen $script:ListWindow) { Update-ListRows }
 }
 
-# After this, a portable folder can be deleted.
+# After this, the folder of the tool can be deleted.
 function Restore-GamesAndExit {
     if (-not (Confirm-Action $Strings.ConfirmRestore)) { return }
-    if (Restore-AllGames) { Show-Message ($Strings.OriginalsKept -f $WindowStateFile) $null 'Warning' }
+    Set-AutoStart $false   # it would change the games again
+    if (Restore-AllGames) { Show-Message $Strings.OriginalsKept $null 'Warning' }
     [System.Windows.Forms.Application]::Exit()
 }
 
@@ -384,6 +385,7 @@ function Reset-HiddenStart {
 
 function Start-Watcher {
     Reset-HiddenStart
+    Invoke-Logged { Import-OldInstallation } 'Moving from the installed version'
     $mutex = New-Object Threading.Mutex($false, $MutexName)
     $owned = try { $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $true }
     if (-not $owned) { Show-Message $Strings.AlreadyRunning; return }
@@ -412,6 +414,7 @@ function Start-Watcher {
         })
         $WindowTimer.Start()
         Start-UpdateCheck
+        Invoke-Logged { Repair-AutoStart } 'Checking the start with Windows'
 
         [System.Windows.Forms.Application]::Run()
         Write-Log 'Stopped'

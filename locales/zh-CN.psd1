@@ -20,8 +20,9 @@
     AlreadyRunning = '已在运行，请在任务栏右侧查看猫咪图标（可能收在 ^ 里）。'
     StatusCount = '已为 {0} 个游戏启用独显'
     Exit = '退出'
-    RestoreAndExit = '恢复游戏原设置并退出'
-    ConfirmRestore = '将恢复改动过的窗口设置，并把所有游戏的显卡改回「由 Windows 决定」，然后退出。要继续吗？'
+    RestoreAndExit = '全部还原并退出'
+    ConfirmRestore = '将恢复改动过的窗口设置，并把所有游戏的显卡改回「由 Windows 决定」，同时关闭开机自动启动，然后退出。要继续吗？'
+    OriginalsKept = '部分游戏可能正在运行，没有还原。请先关闭游戏，再打开 WindowKitty 还原一次，然后再删除文件夹。'
     GpuChanged = '已设为使用独显'
     WindowedChanged = '已设为窗口模式'
 
@@ -177,11 +178,6 @@
     Updated = '已更新到 {0}'
 
     # Console
-    Installing = '正在安装…'
-    Installed = '{0} 已安装并运行。请在任务栏右侧查看猫咪图标（可能收在 ^ 里）。'
-    AskRestore = '把游戏的窗口和显卡设置恢复原样吗？(Y/n)'
-    Uninstalled = '{0} 已卸载。'
-    OriginalsKept = '部分游戏没有恢复，原来的设置保留在 {0}'
     PreviewResult = '会把以上 {0} 个程序设为使用独显。没有修改任何设置。'
     UndoResult = '已把 {0} 个程序改回「由 Windows 决定」。'
 }

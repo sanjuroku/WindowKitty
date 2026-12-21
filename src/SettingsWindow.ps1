@@ -44,7 +44,7 @@ function Read-SettingsDraft($Inputs) {
 function Save-SettingsDraft($Draft) {
     Set-Content -LiteralPath $ExtraFoldersFile -Encoding UTF8 -Value $Draft.Folders
     Save-Settings $Draft.Settings
-    if ($IsInstalled) { Set-AutoStart $Draft.AutoStart }
+    Set-AutoStart $Draft.AutoStart
     Write-Log 'Settings saved'
 }
 
@@ -95,7 +95,6 @@ function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     $null = New-Label $row $Strings.BackupKeep @{ MinimumSize = '250,0' }
     $Inputs.Backup = New-Control 'NumericUpDown' $row @{ Width = 70; Minimum = 1; Maximum = 200; Value = [Math]::Min(200, [Math]::Max(1, $values.BackupKeep)) }
     $Inputs.AutoStart = New-CheckBox $group $Strings.AutoStart $Draft.AutoStart
-    $Inputs.AutoStart.Enabled = $IsInstalled
     $Inputs.Updates = New-CheckBox $group $Strings.CheckUpdates $values.CheckUpdates
 
     $group = New-Group $left $Strings.WindowAndMonitor ($width + 26)

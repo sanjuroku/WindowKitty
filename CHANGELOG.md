@@ -1,5 +1,24 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 2.0.0 (2026-12-22)
+
+- 只剩一个 WindowKitty.exe，不用安装，不再依赖 Windows 即将淘汰的 VBScript。
+- 不安装也能开机自动启动（在设置里打开）。
+- 「恢复游戏原设置并退出」改名为「全部还原并退出」，会同时关闭开机自动启动。
+- 注意：旧版本不能自动更新到 2.0.0，请下载后双击 WindowKitty。安装过的，设置会自动搬过来，旧程序会移除；免安装版请先退出旧版，再把旧的 data 文件夹复制过来。
+- 只剩一個 WindowKitty.exe，不用安裝，不再依賴 Windows 即將淘汰的 VBScript。
+- 不安裝也能開機自動啟動（在設定裡開啟）。
+- 「恢復遊戲原設定並結束」改名為「全部還原並結束」，會同時關閉開機自動啟動。
+- 注意：舊版本不能自動更新到 2.0.0，請下載後按兩下 WindowKitty。安裝過的，設定會自動搬過來，舊程式會移除；免安裝版請先結束舊版，再把舊的 data 資料夾複製過來。
+- WindowKitty.exe ひとつになりました。インストールは不要で、Windows で廃止予定の VBScript も使いません。
+- インストールしなくても、Windows と同時に起動できます（設定でオンにします）。
+- 「ゲームの設定を元に戻して終了」は「すべて元に戻して終了」に変わり、自動起動もオフにします。
+- ご注意：旧バージョンから 2.0.0 へは自動更新できません。ダウンロードして WindowKitty をダブルクリックしてください。インストール済みの場合は設定が自動で引き継がれ、古いプログラムは削除されます。インストールせずに使っていた場合は、古いほうを終了し、古い data フォルダーをコピーしてください。
+- There is only one WindowKitty.exe now. Nothing has to be installed, and VBScript, which Windows is phasing out, is no longer needed.
+- It can start with Windows without being installed (turn it on in the settings).
+- "Restore games and exit" is now "Undo everything and exit" and also turns off starting with Windows.
+- Please note: older versions cannot update to 2.0.0 by themselves. Download it and double-click WindowKitty. If you had installed it, your settings are taken over and the old program is removed. If you used it without installing, exit the old version and copy its data folder first.
+
 ## 1.3.2 (2026-12-22)
 
 - 压缩包里的文件现在都放在 WindowKitty 文件夹里，解压到当前文件夹也不会散开。
