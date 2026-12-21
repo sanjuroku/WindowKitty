@@ -70,7 +70,18 @@ function Complete-UpdateCheck($Response, [string]$Problem) {
         return
     }
     Write-Log "Version $version is available"
-    $Update.Release = @{ Version = $version; Url = $asset.browser_download_url; Hash = $asset.digest.Substring(7) }
+    $Update.Release = @{ Version = $version; Url = $asset.browser_download_url; Hash = $asset.digest.Substring(7); Notes = Get-ReleaseNotes ([string]$Response.body) }
+}
+
+# The notes hold the same list in four languages, in the order of $Languages. Returns the part in the current one.
+function Get-ReleaseNotes([string]$Body) {
+    $lines = @($Body -split '\r?\n' | Where-Object { $_.Trim() })
+    $codes = @($Languages.Keys | Where-Object { $_ -ne 'auto' })
+    if ($lines.Count % $codes.Count -eq 0) {
+        $count = $lines.Count / $codes.Count
+        $lines = @($lines | Select-Object -Skip ($count * [Array]::IndexOf($codes, $LoadedLanguage)) -First $count)
+    }
+    ($lines -replace '^\s*[-*]\s+', "$([char]0x2022) ") -join "`n`n"
 }
 
 function Show-UpdateWindow {
@@ -78,15 +89,18 @@ function Show-UpdateWindow {
     $form.FormBorderStyle = 'FixedDialog'
     $form.MaximizeBox = $false
     $form.MinimizeBox = $false
-    $form.AutoSize = $true
-    $form.AutoSizeMode = 'GrowAndShrink'
     $Update.Window = @{ Form = $form }
-    $stack = New-Stack $form 'TopDown'
+    $area = $Update.Window.Area = New-Control 'Panel' $form @{ Padding = '15,0,15,14'; Visible = $false }
+    $frame = New-Control 'Panel' $area @{ Dock = 'Fill'; BackColor = 'White'; BorderStyle = 'FixedSingle'; Padding = '6,5,0,5' }
+    $notes = $Update.Window.Notes = New-Control 'RichTextBox' $frame @{ Dock = 'Fill'; ReadOnly = $true; ScrollBars = 'Vertical'; BackColor = 'White'; BorderStyle = 'None' }
+    $notes.Text = (@($Update.Release.Notes, $ReleasePage) | Where-Object { $_ }) -join "`n`n"   # links are found by the control
+    $notes.add_LinkClicked({ $link = $_.LinkText; Invoke-Logged { Start-Process $link } 'Opening the link' })
+    $stack = $Update.Window.Stack = New-Stack $form 'TopDown'
     $stack.Padding = '12,10,12,10'
     $Update.Window.Text = New-Label $stack ($Strings.UpdateAvailable -f $Update.Release.Version, $AppVersion) @{ MaximumSize = '400,0'; Font = New-Font 9 'Bold' }
-    $null = New-Note $stack $Strings.UpdateNote 400
-    $link = New-Link $stack $Strings.UpdateChanges $ReleasePage
-    $link.add_LinkClicked({ Invoke-Logged { Start-Process $this.Tag } 'Opening the link' })
+    (New-Note $stack $Strings.UpdateNote 400).MinimumSize = '400,0'   # sets the width of the window
+    $Update.Window.Link = New-Link $stack '' ''
+    $Update.Window.Link.add_LinkClicked({ Invoke-Logged { Set-UpdateNotes (-not $Update.Window.Area.Visible) } 'Showing the changes' })
     $buttons = New-Stack $stack 'LeftToRight'
     $buttons.Anchor = 'Right'
     $Update.Window.Install = New-Button $buttons $Strings.UpdateNow
@@ -96,13 +110,41 @@ function Show-UpdateWindow {
     $form.CancelButton = $later
     $form.ActiveControl = $later   # a key pressed by chance must not start the update
     Complete-Form $form
+    Set-UpdateNotes $false
+    $form.add_SizeChanged({ if ($this.WindowState -ne 'Minimized') { Update-NotesArea } })
     Show-Window $Update.Window
+}
+
+# Without the notes the window has a fixed size, with them it can be resized.
+function Set-UpdateNotes([bool]$Visible) {
+    $window = $Update.Window
+    $form = $window.Form
+    $window.Link.Text = "$($Strings.UpdateChanges) $([char]$(if ($Visible) { 0x25B4 } else { 0x25BE }))"
+    $window.Area.Visible = $Visible
+    $form.MinimumSize = [System.Drawing.Size]::Empty
+    $form.FormBorderStyle = if ($Visible) { 'Sizable' } else { 'FixedDialog' }
+    $form.ClientSize = $window.Stack.Size
+    if ($Visible) {
+        $line = $form.Font.Height
+        $form.MinimumSize = New-Object System.Drawing.Size($form.Width, ($form.Height + 5 * $line))
+        $form.Height += 8 * $line
+    }
+    Update-NotesArea
+}
+
+# The notes take the space below the rest, so they grow with the window.
+function Update-NotesArea {
+    $window = $Update.Window
+    $top = $window.Stack.Height
+    $size = $window.Form.ClientSize
+    $window.Area.SetBounds(0, $top, $size.Width, [Math]::Max(0, $size.Height - $top))
 }
 
 function Set-UpdateText([string]$Text, [bool]$CanInstall) {
     $Update.Window.Text.Text = $Text
     $Update.Window.Install.Enabled = $CanInstall
     Update-Layout $Update.Window.Form
+    if ($Update.Window.Area.Visible) { Update-NotesArea } else { $Update.Window.Form.ClientSize = $Update.Window.Stack.Size }
 }
 
 function Start-UpdateDownload {
