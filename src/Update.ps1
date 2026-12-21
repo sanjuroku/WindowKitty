@@ -157,7 +157,9 @@ function Complete-UpdateDownload([string]$Problem) {
     try {
         if (-not (Test-WindowOpen $Update.Window)) { return }   # closed meanwhile: not now
         if ($Problem) { throw $Problem }
-        Install-Update "$($Update.Folder)\files" $Update.Release.Version
+        $files = "$($Update.Folder)\files"
+        if (Test-Path -LiteralPath "$files\$AppName") { $files = "$files\$AppName" }   # the package holds one folder
+        Install-Update $files $Update.Release.Version
     } catch {
         Write-Log "The update failed: $($_.Exception.Message)"
         Set-UpdateText $Strings.UpdateFailed $true

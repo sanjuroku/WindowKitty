@@ -1,5 +1,16 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 1.3.2 (2026-12-22)
+
+- 压缩包里的文件现在都放在 WindowKitty 文件夹里，解压到当前文件夹也不会散开。
+- 注意：这一版和旧版本的自动更新不兼容，在 1.3.0 和 1.3.1 里点「更新」不会成功。建议直接下载并安装这个最新版，以后就可以正常自动更新。已安装的用户，设置会保留。
+- 壓縮檔裡的檔案現在都放在 WindowKitty 資料夾裡，解壓縮到目前資料夾也不會散開。
+- 注意：這一版和舊版本的自動更新不相容，在 1.3.0 和 1.3.1 裡點「更新」不會成功。建議直接下載並安裝這個最新版，以後就可以正常自動更新。已安裝的使用者，設定會保留。
+- ZIP 内のファイルを WindowKitty フォルダーにまとめました。その場に展開してもファイルが散らばりません。
+- ご注意：このバージョンは旧バージョンの自動更新に対応していないため、1.3.0 と 1.3.1 で更新ボタンを押しても更新できません。最新版を直接ダウンロードしてインストールしてください。次回からは自動更新できます。インストール済みの場合、設定はそのまま残ります。
+- The files in the ZIP are now in one WindowKitty folder, so they stay together wherever it is extracted.
+- Please note: this version is not compatible with the automatic update of older versions, so "Update" in 1.3.0 and 1.3.1 does not work. Please download and install this latest version directly. Automatic updates work again after that. If the tool is installed, your settings are kept.
+
 ## 1.3.1 (2026-12-22)
 
 - 有新版本时，可以直接在提醒窗口里展开查看更新内容，不用打开网页。
