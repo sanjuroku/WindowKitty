@@ -5,6 +5,9 @@ Add-Type -LiteralPath "$RootDir\src\Native.cs" -ReferencedAssemblies System.Wind
 $WindowApi = [WindowKitty.WindowApi]
 $null = $WindowApi::SetProcessDPIAware()
 [System.Windows.Forms.Application]::EnableVisualStyles()
+$LineColor = [System.Drawing.Color]::FromArgb(205, 205, 205)
+$LinkColor = [System.Drawing.Color]::FromArgb(0, 92, 175)
+$SelectionColor = [System.Drawing.Color]::FromArgb(217, 234, 249)
 
 function Get-TrayIcon {
     New-Object System.Drawing.Icon($IconIco, [System.Windows.Forms.SystemInformation]::SmallIconSize)
@@ -37,18 +40,34 @@ function New-Stack($Parent, [string]$Direction) {
     New-Control 'FlowLayoutPanel' $Parent @{ FlowDirection = $Direction; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; WrapContents = $false; Margin = '0,0,0,0' }
 }
 
+function New-Font([float]$Size, [string]$Style = 'Regular') {
+    New-Object System.Drawing.Font($Strings.FontName, $Size, [System.Drawing.FontStyle]$Style)
+}
+
+function New-Line($Parent, [hashtable]$Property = @{}) {
+    New-Control 'Label' $Parent (@{ AutoSize = $false; Height = 1; BackColor = $LineColor } + $Property)
+}
+
+# A bold title with a line, and a stack for the controls below it
 function New-Group($Parent, [string]$Text, [int]$Width) {
-    $group = New-Control 'GroupBox' $Parent @{ Text = $Text; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; MinimumSize = "$Width,0"; Padding = '10,6,10,6' }
-    $stack = New-Stack $group 'TopDown'
-    $stack.Dock = 'Fill'
-    $stack
+    $header = New-Control 'TableLayoutPanel' $Parent @{ ColumnCount = 2; Size = "$Width,28"; Margin = '0,6,0,0' }
+    $null = $header.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('AutoSize')))
+    $null = $header.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 100)))
+    $null = New-Label $header $Text @{ Font = New-Font 9 'Bold'; Anchor = 'Left' }
+    $header.Controls[0].Margin = '3,3,3,3'
+    $null = New-Line $header @{ Anchor = 'Left, Right' }
+    New-Stack $Parent 'TopDown'
+}
+
+function New-Link($Parent, [string]$Text, [string]$Target) {
+    New-Control 'LinkLabel' $Parent @{ Text = $Text; Tag = $Target; AutoSize = $true; UseMnemonic = $false; Margin = '3,10,15,3'; LinkBehavior = 'HoverUnderline'; LinkColor = $LinkColor }
 }
 
 function New-Form([string]$Text, [string]$Type = 'System.Windows.Forms.Form') {
     $form = New-Object $Type -Property @{
         Text          = $Text
         Icon          = Get-TrayIcon
-        Font          = New-Object System.Drawing.Font($Strings.FontName, 9)
+        Font          = New-Font 9
         StartPosition = 'CenterScreen'
     }
     $form.SuspendLayout()

@@ -61,7 +61,8 @@
     ColumnWindow = '窗口模式'
     ColumnPath = '完整路径'
     Loading = '正在读取游戏…'
-    GameCount = '共 {0} 个游戏，{1} 项（按住 Ctrl 可多选）'
+    GameCount = '共 {0} 个游戏，{1} 项'
+    SelectSeveral = '按住 Ctrl 可多选'
     SelectFirst = '请先选择游戏（按住 Ctrl 可多选）。'
     WindowedIsOff = '「游戏默认以窗口模式启动」未开启，请先在设置中开启。'
     StillExcluded = '以下游戏仍被此文件中的其他关键词匹配：
@@ -84,7 +85,7 @@
     HighGpuGames = '自动让游戏使用独显'
     HighGpuNote = '取消勾选后，已设置的游戏保持不变，可在游戏列表里修改。'
     NotifyNewGames = '设置新游戏后弹出通知'
-    ScanScope = '扫描范围'
+    ScanScope = '扫描游戏'
     SteamLibraries = 'Steam 库（自动识别）：'
     SteamNotFound = '（未找到 Steam）'
     OtherFolders = '其他游戏文件夹（例如 Epic 游戏）：'
@@ -104,12 +105,12 @@
     ShowPanel = '游戏启动时自动显示「当前游戏」面板'
     HotKey = '快捷键：'
     PinNote = '按一次置顶当前窗口，再按一次取消。也可在托盘菜单中选择窗口。'
+    OpenGitHub = 'GitHub 页面'
     OpenBackups = '打开备份文件夹'
     Save = '保存'
     Cancel = '取消'
 
     # Game panel
-    PanelGame = '游戏'
     PanelWindow = '当前窗口'
     PanelMonitor = '所在屏幕'
     PanelGpu = '显卡'
@@ -162,6 +163,18 @@
     PanelSwitching = '当前为全屏，正在切换为窗口…'
     PanelOk = '✓ 窗口设置成功。'
     PanelWrongSize = '△ 窗口大小不是 {0}×{1}，可点「应用」重试。'
+
+    # Updates
+    CheckUpdates = '启动时检查新版本'
+    UpdateTitle = '有新版本'
+    UpdateAvailable = '有新版本 {0}（现在是 {1}），要更新吗？'
+    UpdateNote = '更新后会自动重启，设置会保留。'
+    UpdateChanges = '查看更新内容'
+    UpdateNow = '更新'
+    UpdateLater = '以后再说'
+    UpdateDownloading = '正在下载…'
+    UpdateFailed = '更新没有成功。可以继续用现在的版本，也可以再试一次。'
+    Updated = '已更新到 {0}'
 
     # Console
     Installing = '正在安装…'

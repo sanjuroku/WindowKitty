@@ -61,7 +61,8 @@
     ColumnWindow = 'ウィンドウモード'
     ColumnPath = 'パス'
     Loading = 'ゲームを読み込んでいます…'
-    GameCount = '{0} 本、{1} 件（Ctrl キーで複数選択）'
+    GameCount = '{0} 本、{1} 件'
+    SelectSeveral = 'Ctrl キーで複数選択'
     SelectFirst = '先にゲームを選択してください（Ctrl キーで複数選択）。'
     WindowedIsOff = '「ゲームをウィンドウモードで起動する」がオフです。先に設定でオンにしてください。'
     StillExcluded = '次のゲームは、このファイルの他のキーワードに一致しています：
@@ -84,7 +85,7 @@
     HighGpuGames = 'ゲームに高パフォーマンス GPU を自動で割り当てる'
     HighGpuNote = 'オフにしても、設定済みのゲームはそのままです。ゲーム一覧で変更できます。'
     NotifyNewGames = '新しいゲームを設定したら通知する'
-    ScanScope = 'ゲームフォルダー'
+    ScanScope = 'ゲームの検索'
     SteamLibraries = 'Steam ライブラリ（自動検出）：'
     SteamNotFound = '（Steam が見つかりません）'
     OtherFolders = 'その他のゲームフォルダー（Epic など）：'
@@ -104,12 +105,12 @@
     ShowPanel = 'ゲーム起動時に「現在のゲーム」パネルを表示する'
     HotKey = 'ショートカットキー：'
     PinNote = '1 回押すと現在のウィンドウを最前面に固定、もう 1 回押すと解除します。トレイメニューからも選べます。'
+    OpenGitHub = 'GitHub ページ'
     OpenBackups = 'バックアップを開く'
     Save = '保存'
     Cancel = 'キャンセル'
 
     # Game panel
-    PanelGame = 'ゲーム'
     PanelWindow = '現在の表示'
     PanelMonitor = 'モニター'
     PanelGpu = 'GPU'
@@ -162,6 +163,18 @@
     PanelSwitching = '全画面からウィンドウへ切り替えています…'
     PanelOk = '✓ ウィンドウは正しく設定されています。'
     PanelWrongSize = '△ ウィンドウが {0}×{1} ではありません。「適用」で再試行できます。'
+
+    # Updates
+    CheckUpdates = '起動時に新しいバージョンを確認'
+    UpdateTitle = '新しいバージョン'
+    UpdateAvailable = '新しいバージョン {0} があります（現在は {1}）。更新しますか？'
+    UpdateNote = '更新後に自動で再起動します。設定はそのまま残ります。'
+    UpdateChanges = '更新内容を見る'
+    UpdateNow = '更新する'
+    UpdateLater = 'あとで'
+    UpdateDownloading = 'ダウンロードしています…'
+    UpdateFailed = '更新できませんでした。このバージョンはそのまま使えます。もう一度試すこともできます。'
+    Updated = '{0} に更新しました'
 
     # Console
     Installing = 'インストールしています…'

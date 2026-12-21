@@ -100,7 +100,8 @@ $WindowFilters = [ordered]@{
     ModeFullscreen = "Mode = 'Fullscreen'"
     FilterIgnored  = "Mode IN ('Ignored', 'AntiCheat', 'Wallpaper')"
 }
-$ListColumns = [ordered]@{ Game = 26; Program = 22; Gpu = 13; Window = 18; Path = 38 }
+$IgnoredModes = 'Ignored', 'AntiCheat', 'Wallpaper'
+$ListColumns = [ordered]@{ Game = 22; Window = 27; Gpu = 14; Program = 17; Path = 40 }
 $ListActions = [ordered]@{
     ModeWindowed   = { Set-GameWindowMode $args[0] $true }
     ModeFullscreen = { Set-GameWindowMode $args[0] $false }
@@ -170,7 +171,7 @@ function Invoke-ListAction([string]$Name) {
 
 function New-ListFilter($Parent, [string]$Text, $Filters) {
     $null = New-Label $Parent $Text
-    $box = New-Control 'ComboBox' $Parent @{ Width = 150; DropDownStyle = 'DropDownList'; Margin = '3,4,12,3' }
+    $box = New-Control 'ComboBox' $Parent @{ Width = 150; DropDownStyle = 'DropDownList'; Margin = '3,6,12,3' }
     $box.Items.AddRange([object[]]@($Filters.Keys | ForEach-Object { $Strings[$_] }))
     $box.SelectedIndex = 0
     $box.add_SelectedIndexChanged({ Update-ListFilter })
@@ -179,34 +180,57 @@ function New-ListFilter($Parent, [string]$Text, $Filters) {
 
 function Show-GameList {
     if (Test-WindowOpen $script:ListWindow) { Show-Window $ListWindow; return }
-    $form = New-Form $Strings.GameList
+    $form = New-Form "$($Strings.GameList) - $AppName"
     $table = New-Object System.Data.DataTable
     $script:ListWindow = @{ Form = $form; Table = $table }
     $grid = $ListWindow.Grid = New-Control 'DataGridView' $form @{
         Dock = 'Fill'; ReadOnly = $true; AllowUserToAddRows = $false; AllowUserToDeleteRows = $false; RowHeadersVisible = $false
         SelectionMode = 'FullRowSelect'; AutoSizeColumnsMode = 'Fill'; ColumnHeadersHeightSizeMode = 'AutoSize'
+        BorderStyle = 'None'; CellBorderStyle = 'None'; ColumnHeadersBorderStyle = 'None'; EnableHeadersVisualStyles = $false; BackgroundColor = 'White'
     }
-    $actionBar, $searchBar = foreach ($i in 1..2) {
-        New-Control 'FlowLayoutPanel' $form @{ Dock = 'Top'; AutoSize = $true; Padding = '6,4,6,2' }
+    $grid.RowTemplate.Height = $form.Font.Height + 12
+    $grid.DefaultCellStyle.SelectionBackColor = $SelectionColor
+    $grid.DefaultCellStyle.SelectionForeColor = 'Black'
+    $grid.DefaultCellStyle.Padding = '6,0,0,0'
+    $header = $grid.ColumnHeadersDefaultCellStyle
+    $header.BackColor = $header.SelectionBackColor = 'White'
+    $header.Font = New-Font 9 'Bold'
+    $header.Padding = '6,6,0,6'
+    # Games that are left alone are gray
+    $grid.add_RowPrePaint({
+        $row = $this.Rows[$_.RowIndex]
+        $color = if ($IgnoredModes -contains $row.Cells['Mode'].Value) { [System.Drawing.Color]::DimGray } else { [System.Drawing.Color]::Black }
+        if ($row.DefaultCellStyle.ForeColor -ne $color) { $row.DefaultCellStyle.ForeColor = $row.DefaultCellStyle.SelectionForeColor = $color }
+    })
+    $bars = New-Control 'TableLayoutPanel' $form @{ Dock = 'Top'; ColumnCount = 2; AutoSize = $true; Padding = '6,6,6,6' }
+    $null = $bars.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 100)))
+    $null = $bars.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('AutoSize')))
+    $searchBar, $searchEnd, $actionBar, $actionEnd = foreach ($anchor in 'Left, Right', 'Right', 'Left, Right', 'Right') {
+        New-Control 'FlowLayoutPanel' $bars @{ Anchor = $anchor; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; Margin = '0,2,0,2' }
     }
+    $searchEnd.WrapContents = $actionEnd.WrapContents = $false
 
     $null = New-Label $searchBar $Strings.Search
-    $ListWindow.Search = New-Control 'TextBox' $searchBar @{ Width = 160; Margin = '3,4,12,3' }
+    $ListWindow.Search = New-Control 'TextBox' $searchBar @{ Width = 160; Margin = '3,6,12,3' }
     $ListWindow.GpuFilter = New-ListFilter $searchBar $Strings.FilterGpu $GpuFilters
     $ListWindow.WindowFilter = New-ListFilter $searchBar $Strings.FilterWindow $WindowFilters
-    $refresh = New-Button $searchBar $Strings.Refresh
-    $refresh.Margin = '3,0,12,0'
+    $ListWindow.Count = New-Label $searchEnd ''
+    $ListWindow.Count.ForeColor = 'DimGray'
+    $refresh = New-Button $searchEnd $Strings.Refresh
     $refresh.add_Click({ Invoke-Logged { Update-ListRows -Scan } 'Refreshing the game list' })
-    $ListWindow.Count = New-Label $searchBar ''
 
     $null = New-Label $actionBar $Strings.SelectedGames
     foreach ($name in $ListActions.Keys) {
         $button = New-Button $actionBar $Strings[$name]
         $button.Tag = $name
+        if ($name -eq 'UseHighGpu') { $button.Margin = '15,3,3,3' }   # window modes | GPU
         $button.add_Click({ Invoke-Logged { Invoke-ListAction $this.Tag } 'Game list' })
     }
-    $gpuSettings = New-Button $actionBar $Strings.OpenGpuSettings
+    $null = New-Label $actionBar $Strings.SelectSeveral @{ ForeColor = 'DimGray' }
+    $gpuSettings = New-Button $actionEnd $Strings.OpenGpuSettings
     $gpuSettings.add_Click({ Start-Process 'ms-settings:display-advancedgraphics' })
+
+    $searchBar, $searchEnd, $actionBar | ForEach-Object { $_.Controls } | Where-Object { $_ -is [System.Windows.Forms.Label] } | ForEach-Object { $_.Margin = '3,9,3,3' }   # in line with the buttons
 
     foreach ($name in @($ListColumns.Keys) + 'Folder', 'Mode') { $null = $table.Columns.Add($name) }
     $null = $table.Columns.Add('High', [bool])

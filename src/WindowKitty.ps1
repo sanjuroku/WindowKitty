@@ -26,7 +26,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $RootDir = Split-Path -Parent $PSScriptRoot
 
-foreach ($name in 'Core', 'Games', 'WindowConfig', 'Interface', 'GameList', 'SettingsWindow', 'Pin', 'GamePanel', 'Watcher', 'Setup') {
+foreach ($name in 'Core', 'Games', 'WindowConfig', 'Interface', 'GameList', 'SettingsWindow', 'Pin', 'GamePanel', 'Watcher', 'Setup', 'Update') {
     . "$PSScriptRoot\$name.ps1"
 }
 

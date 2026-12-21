@@ -61,7 +61,8 @@
     ColumnWindow = 'Window mode'
     ColumnPath = 'Path'
     Loading = 'Loading games...'
-    GameCount = '{0} games, {1} entries (hold Ctrl to select several)'
+    GameCount = '{0} games, {1} entries'
+    SelectSeveral = 'Hold Ctrl to select several'
     SelectFirst = 'Select a game first. Hold Ctrl to select several.'
     WindowedIsOff = '"Start games windowed" is off. Turn it on in Settings first.'
     StillExcluded = 'These games still match another keyword in this file:
@@ -84,7 +85,7 @@
     HighGpuGames = 'Set games to the high-performance GPU'
     HighGpuNote = 'Turning this off keeps the games that are set up already. You can change them in the game list.'
     NotifyNewGames = 'Notify me when a new game was set up'
-    ScanScope = 'Game folders'
+    ScanScope = 'Finding games'
     SteamLibraries = 'Steam libraries (found automatically):'
     SteamNotFound = '(Steam was not found)'
     OtherFolders = 'Other game folders, for example Epic games:'
@@ -102,12 +103,12 @@
     ShowPanel = 'Show the "Current game" panel when a game starts'
     HotKey = 'Hotkey:'
     PinNote = 'Press it once to keep the current window on top, and again to release it. You can also choose a window in the tray menu.'
+    OpenGitHub = 'GitHub page'
     OpenBackups = 'Open backups'
     Save = 'Save'
     Cancel = 'Cancel'
 
     # Game panel
-    PanelGame = 'Game'
     PanelWindow = 'Window now'
     PanelMonitor = 'Monitor'
     PanelGpu = 'GPU'
@@ -160,6 +161,18 @@
     PanelSwitching = 'The game is fullscreen, switching to a window...'
     PanelOk = '✓ The window is set up correctly.'
     PanelWrongSize = '△ The window is not {0}×{1}. Click "Apply" to try again.'
+
+    # Updates
+    CheckUpdates = 'Look for a new version at startup'
+    UpdateTitle = 'New version'
+    UpdateAvailable = 'Version {0} is available (you have {1}). Update now?'
+    UpdateNote = 'The tool restarts by itself. Your settings are kept.'
+    UpdateChanges = 'What''s new'
+    UpdateNow = 'Update'
+    UpdateLater = 'Later'
+    UpdateDownloading = 'Downloading...'
+    UpdateFailed = 'The update did not work. You can keep using this version, or try again.'
+    Updated = 'Updated to version {0}'
 
     # Console
     Installing = 'Installing...'

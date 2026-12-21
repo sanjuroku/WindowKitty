@@ -1,5 +1,16 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 1.3.0 (2026-12-22)
+
+- 启动时会检查有没有新版本，有就询问是否更新；同意后自动下载、安装并重启，设置会保留。可以在设置里关闭检查。
+- 界面整理：「当前游戏」面板先显示结果；游戏列表更清楚，把窗口模式移到游戏名旁边；设置重新归类。设置里增加 GitHub 页面链接。
+- 啟動時會檢查有沒有新版本，有就詢問是否更新；同意後自動下載、安裝並重新啟動，設定會保留。可以在設定裡關閉檢查。
+- 介面整理：「目前遊戲」面板先顯示結果；遊戲清單更清楚，把視窗模式移到遊戲名稱旁邊；設定重新分類。設定裡增加 GitHub 頁面連結。
+- 起動時に新しいバージョンを確認し、あれば更新するかどうかを尋ねます。同意すると自動でダウンロード、インストール、再起動し、設定はそのまま残ります。確認は設定でオフにできます。
+- 画面を整理しました。「現在のゲーム」パネルは結果を先に表示し、ゲーム一覧は見やすくなり、設定の分類を見直しました。設定に GitHub ページへのリンクを追加しました。
+- The tool looks for a new version at startup and asks whether to update. If you agree, it downloads, installs and restarts by itself, and your settings are kept. The check can be turned off in the settings.
+- Tidier windows: the "Current game" panel shows the result first, the game list is easier to read, and the settings are grouped anew. The settings have a link to the GitHub page.
+
 ## 1.2.2 (2026-12-22)
 
 - 修复：在面板里保存的窗口大小，下次启动游戏时可能没有自动应用。现在启动后约 2 秒就会应用，点开面板不会打断它；游戏没有反应或自己改回去时会多试几次。

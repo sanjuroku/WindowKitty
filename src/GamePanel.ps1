@@ -48,17 +48,18 @@ function Show-GamePanel([switch]$Auto) {
     $form.AutoSize = $true
     $form.AutoSizeMode = 'GrowAndShrink'
     $layout = New-Stack $form 'TopDown'
-    $layout.Padding = '8,8,8,8'
+    $layout.Padding = '12,8,12,12'
     $script:Panel = @{ Form = $form; Auto = [bool]$Auto; GameId = 0; Screen = ''; Note = $null; Pending = $null; Saved = $null; SavedAt = [DateTime]::MinValue }
 
-    $fields = New-Control 'TableLayoutPanel' $layout @{ ColumnCount = 2; AutoSize = $true; AutoSizeMode = 'GrowAndShrink' }
-    foreach ($name in 'Game', 'Window', 'Monitor', 'Gpu', 'NextStart') {
+    $Panel.Game = New-Control 'Label' $layout @{ Size = '450,28'; Margin = '3,3,3,0'; AutoEllipsis = $true; UseMnemonic = $false; Font = New-Font 11 'Bold'; TextAlign = 'MiddleLeft' }
+    $Panel.Result = New-Label $layout '' @{ MaximumSize = '450,0'; Font = New-Font 9 'Bold' }
+    $fields = New-Control 'TableLayoutPanel' $layout @{ ColumnCount = 2; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; Margin = '0,3,0,3' }
+    foreach ($name in 'Window', 'NextStart', 'Monitor', 'Gpu') {
         $null = New-Label $fields $Strings["Panel$name"] @{ ForeColor = 'DimGray' }
         $Panel[$name] = New-Control 'Label' $fields @{ Size = '350,20'; Margin = '3,7,3,3'; AutoEllipsis = $true; UseMnemonic = $false }
     }
-    $Panel.Result = New-Control 'Label' $layout @{ Size = '450,42'; Margin = '6,6,3,3'; UseMnemonic = $false; Font = New-Object System.Drawing.Font($Strings.FontName, 9, [System.Drawing.FontStyle]::Bold) }
 
-    $group = New-Group $layout $Strings.ChangeWindow 470
+    $group = New-Group $layout $Strings.ChangeWindow 460
     $row = New-Stack $group 'LeftToRight'
     $null = New-Label $row $Strings.Size
     $Panel.Size = New-Control 'ComboBox' $row @{ Width = 170; Margin = '3,5,3,3' }
@@ -69,6 +70,7 @@ function Show-GamePanel([switch]$Auto) {
     $Panel.Move = New-Button $row $Strings.MoveToOtherScreen
     $Panel.Pin = New-Button $row $Strings.PinGame
     $Panel.Ignore = New-Button $row $Strings.IgnoreGame
+    $null = New-Line $layout @{ Width = 454; Margin = '3,10,3,6' }
     $Panel.ShowBox = New-CheckBox $layout $Strings.ShowPanel $Settings.ShowPanel
 
     $Panel.Apply.add_Click({ Invoke-PanelAction { Set-PanelGameSize $args[0] } })
@@ -87,6 +89,12 @@ function Show-GamePanel([switch]$Auto) {
         $Settings.ShowPanel = $this.Checked
         if (Test-WindowOpen $script:SettingsWindow) { $SettingsWindow.Inputs.Panel.Checked = $this.Checked }
         Invoke-Logged { Save-Settings $Settings } 'Saving the settings'
+    })
+
+    # A longer status makes the panel higher; it must stay on the screen.
+    $form.add_SizeChanged({
+        $area = [System.Windows.Forms.Screen]::FromControl($this).WorkingArea
+        if ($this.WindowState -eq 'Normal' -and $this.Bottom -gt $area.Bottom) { $this.Top = [Math]::Max($area.Top, $area.Bottom - $this.Height) }
     })
 
     Complete-Form $form

@@ -61,7 +61,8 @@
     ColumnWindow = '視窗模式'
     ColumnPath = '完整路徑'
     Loading = '正在讀取遊戲…'
-    GameCount = '共 {0} 個遊戲，{1} 項（按住 Ctrl 可多選）'
+    GameCount = '共 {0} 個遊戲，{1} 項'
+    SelectSeveral = '按住 Ctrl 可多選'
     SelectFirst = '請先選擇遊戲（按住 Ctrl 可多選）。'
     WindowedIsOff = '「遊戲預設以視窗模式啟動」未開啟，請先在設定中開啟。'
     StillExcluded = '以下遊戲仍符合此檔案中的其他關鍵字：
@@ -84,7 +85,7 @@
     HighGpuGames = '自動讓遊戲使用獨立顯卡'
     HighGpuNote = '取消勾選後，已設定的遊戲保持不變，可在遊戲清單裡修改。'
     NotifyNewGames = '設定新遊戲後顯示通知'
-    ScanScope = '掃描範圍'
+    ScanScope = '掃描遊戲'
     SteamLibraries = 'Steam 收藏庫（自動偵測）：'
     SteamNotFound = '（找不到 Steam）'
     OtherFolders = '其他遊戲資料夾（例如 Epic 遊戲）：'
@@ -104,12 +105,12 @@
     ShowPanel = '遊戲啟動時自動顯示「目前遊戲」面板'
     HotKey = '快速鍵：'
     PinNote = '按一次置頂目前視窗，再按一次取消。也可在系統匣選單中選擇視窗。'
+    OpenGitHub = 'GitHub 頁面'
     OpenBackups = '開啟備份資料夾'
     Save = '儲存'
     Cancel = '取消'
 
     # Game panel
-    PanelGame = '遊戲'
     PanelWindow = '目前視窗'
     PanelMonitor = '所在螢幕'
     PanelGpu = '顯示卡'
@@ -162,6 +163,18 @@
     PanelSwitching = '目前為全螢幕，正在切換為視窗…'
     PanelOk = '✓ 視窗設定成功。'
     PanelWrongSize = '△ 視窗大小不是 {0}×{1}，可點「套用」重試。'
+
+    # Updates
+    CheckUpdates = '啟動時檢查新版本'
+    UpdateTitle = '有新版本'
+    UpdateAvailable = '有新版本 {0}（目前是 {1}），要更新嗎？'
+    UpdateNote = '更新後會自動重新啟動，設定會保留。'
+    UpdateChanges = '檢視更新內容'
+    UpdateNow = '更新'
+    UpdateLater = '以後再說'
+    UpdateDownloading = '正在下載…'
+    UpdateFailed = '更新沒有成功。可以繼續使用目前的版本，也可以再試一次。'
+    Updated = '已更新到 {0}'
 
     # Console
     Installing = '正在安裝…'

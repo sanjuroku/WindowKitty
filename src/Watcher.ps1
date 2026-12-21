@@ -315,7 +315,7 @@ function Confirm-GameSize($Game) {
 # ---- Tray ----
 
 function Add-MenuItem($Menu, [string]$Text, [scriptblock]$Action) {
-    $item = New-Object System.Windows.Forms.ToolStripMenuItem -Property @{ Text = $Text; Tag = $Action }
+    $item = New-Object System.Windows.Forms.ToolStripMenuItem -Property @{ Text = $Text; Tag = $Action; Padding = '0,3,0,3' }
     if ($Action) { $item.add_Click({ Invoke-Logged $this.Tag $this.Text }) }
     $null = $Menu.Items.Add($item)
     $item
@@ -407,9 +407,11 @@ function Start-Watcher {
             $WindowTimer.Stop()   # a slow step must not overlap with the next one
             Invoke-Logged { Invoke-WindowTick; Update-GamePanel } 'Window check'
             Invoke-Logged { Invoke-PinTick } 'Pin check'
+            Invoke-Logged { Invoke-UpdateTick } 'Update check'
             $WindowTimer.Start()
         })
         $WindowTimer.Start()
+        Start-UpdateCheck
 
         [System.Windows.Forms.Application]::Run()
         Write-Log 'Stopped'
@@ -418,4 +420,5 @@ function Start-Watcher {
         $Tray.Dispose()
         $mutex.ReleaseMutex()
     }
+    if ($RestartNeeded) { Restart-App }
 }

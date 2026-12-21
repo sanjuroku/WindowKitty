@@ -1,7 +1,8 @@
 ﻿# Paths, settings, localized strings and logging.
 
 $AppName = 'WindowKitty'
-$AppVersion = '1.2.2'
+$AppVersion = '1.3.0'
+$ProjectPage = 'https://github.com/sanjuroku/WindowKitty'
 $AppId = 'WindowKitty'     # folder, registry key and lock
 $InstallDir = Join-Path $env:LOCALAPPDATA $AppId
 $IsInstalled = Test-Path -LiteralPath "$InstallDir\src\WindowKitty.ps1"
@@ -38,6 +39,7 @@ $DefaultSettings = [ordered]@{
     GameScreen          = 'External'   # 'External', 'Primary' or the id of a monitor
     ShowPanel           = $true
     TopKey              = 'Ctrl+Alt+T'
+    CheckUpdates        = $true
 }
 
 # Modifiers (1 = Alt, 2 = Ctrl, 8 = Win) and virtual key code

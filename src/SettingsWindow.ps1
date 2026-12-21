@@ -34,6 +34,7 @@ function Read-SettingsDraft($Inputs) {
             GameScreen          = $Inputs.ScreenIds[$Inputs.Screen.SelectedIndex]
             ShowPanel           = $Inputs.Panel.Checked
             TopKey              = @($HotKeys.Keys)[$Inputs.HotKey.SelectedIndex]
+            CheckUpdates        = $Inputs.Updates.Checked
         }
         AutoStart = $Inputs.AutoStart.Checked
         Folders   = @($Inputs.Folders.Items)
@@ -70,11 +71,16 @@ function Set-Language {
 function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     $width = 520
     $values = $Draft.Settings
-    $Form.Text = "$AppName $AppVersion - $($Strings.Settings)"
-    $Form.Font = New-Object System.Drawing.Font($Strings.FontName, 9)
-    $layout = New-Control 'TableLayoutPanel' $Form @{ ColumnCount = 2; RowCount = 2; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; Padding = '8,8,8,8' }
-    $left = New-Stack $layout 'TopDown'
-    $right = New-Stack $layout 'TopDown'
+    $Form.Text = "$($Strings.Settings) - $AppName $AppVersion"
+    $Form.Font = New-Font 9
+    $layout = New-Control 'TableLayoutPanel' $Form @{ ColumnCount = 1; AutoSize = $true; AutoSizeMode = 'GrowAndShrink'; Padding = '14,6,14,12' }
+    $columns = New-Stack $layout 'LeftToRight'
+    $left = New-Stack $columns 'TopDown'
+    $left.Margin = '0,0,24,0'
+    $right = New-Stack $columns 'TopDown'
+    $null = New-Line $layout @{ Anchor = 'Left, Right'; Margin = '3,14,3,8' }
+    $footer = New-Control 'TableLayoutPanel' $layout @{ ColumnCount = 2; AutoSize = $true; Anchor = 'Left, Right'; Margin = '0,0,0,0' }
+    $null = $footer.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 100)))
 
     $group = New-Group $left $Strings.General ($width + 26)
     $languageNames = $Languages.Keys | ForEach-Object { if ($_ -eq 'auto') { $Strings.LanguageAuto } else { $Languages[$_] } }
@@ -85,18 +91,39 @@ function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     $Inputs.Language.add_SelectedIndexChanged({ $SettingsWindow.Inputs.Apply.Visible = @($Languages.Keys)[$this.SelectedIndex] -ne $Settings.Language })
     # Started after the click, because the button itself is replaced.
     $Inputs.Apply.add_Click({ $null = $SettingsWindow.Form.BeginInvoke([Action]{ Invoke-Logged { Set-Language } 'Changing the language' }) })
-    $Inputs.Poll = New-ChoiceRow $group $Strings.PollInterval ($PollChoices | ForEach-Object { $Strings["Poll$_"] }) ([Array]::IndexOf($PollChoices, [int]$values.PollSeconds))
-    $Inputs.Scan = New-ChoiceRow $group $Strings.ScanInterval ($ScanChoices | ForEach-Object { if ($_) { $Strings.EveryHours -f $_ } else { $Strings.Off } }) ([Array]::IndexOf($ScanChoices, [int]$values.FullScanHours))
     $row = New-Stack $group 'LeftToRight'
     $null = New-Label $row $Strings.BackupKeep @{ MinimumSize = '250,0' }
     $Inputs.Backup = New-Control 'NumericUpDown' $row @{ Width = 70; Minimum = 1; Maximum = 200; Value = [Math]::Min(200, [Math]::Max(1, $values.BackupKeep)) }
     $Inputs.AutoStart = New-CheckBox $group $Strings.AutoStart $Draft.AutoStart
     $Inputs.AutoStart.Enabled = $IsInstalled
-    $Inputs.Notify = New-CheckBox $group $Strings.NotifyNewGames $values.NotifyNewGames
+    $Inputs.Updates = New-CheckBox $group $Strings.CheckUpdates $values.CheckUpdates
+
+    $group = New-Group $left $Strings.WindowAndMonitor ($width + 26)
+    $Inputs.Windowed = New-CheckBox $group $Strings.WindowedGames $values.WindowedGames
+    $null = New-Note $group $Strings.WindowedNote $width
+    $monitors = Get-ScreenMonitors
+    $screens = @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { $_.Bounds.X }, { $_.Bounds.Y })
+    $Inputs.ScreenIds = @('External', 'Primary') + @($screens | ForEach-Object { $WindowApi::GetMonitorId($_.DeviceName) })
+    $names = @($Strings.ScreenExternal, $Strings.ScreenPrimaryChoice) + @($screens | ForEach-Object { Get-ScreenDescription $_ $monitors })
+    if ($Inputs.ScreenIds -notcontains $values.GameScreen) { $Inputs.ScreenIds += $values.GameScreen; $names += $Strings.ScreenAbsent }
+    $Inputs.Screen = New-ChoiceRow $group $Strings.GameScreen $names ([Array]::IndexOf($Inputs.ScreenIds, [string]$values.GameScreen))
+    $Inputs.Screen.Width = 250
+    $Inputs.Panel = New-CheckBox $group $Strings.ShowPanel $values.ShowPanel
+
+    $group = New-Group $left $Strings.PinWindow ($width + 26)
+    $hotKeyNames = $HotKeys.Keys | ForEach-Object { if ($_ -eq 'Off') { $Strings.Off } else { $_ } }
+    $Inputs.HotKey = New-ChoiceRow $group $Strings.HotKey $hotKeyNames ([Array]::IndexOf(@($HotKeys.Keys), $values.TopKey))
+    $null = New-Note $group $Strings.PinNote $width
+
+    $group = New-Group $right $Strings.PanelGpu ($width + 26)
     $Inputs.Gpu = New-CheckBox $group $Strings.HighGpuGames $values.HighGpuGames
     $null = New-Note $group $Strings.HighGpuNote $width
 
-    $group = New-Group $left $Strings.ScanScope ($width + 26)
+    $group = New-Group $right $Strings.ScanScope ($width + 26)
+    $Inputs.Poll = New-ChoiceRow $group $Strings.PollInterval ($PollChoices | ForEach-Object { $Strings["Poll$_"] }) ([Array]::IndexOf($PollChoices, [int]$values.PollSeconds))
+    $Inputs.Scan = New-ChoiceRow $group $Strings.ScanInterval ($ScanChoices | ForEach-Object { if ($_) { $Strings.EveryHours -f $_ } else { $Strings.Off } }) ([Array]::IndexOf($ScanChoices, [int]$values.FullScanHours))
+    $Inputs.Notify = New-CheckBox $group $Strings.NotifyNewGames $values.NotifyNewGames
+    $Inputs.Wallpaper = New-CheckBox $group $Strings.SkipWallpaperEngine $values.SkipWallpaperEngine
     $null = New-Label $group $Strings.SteamLibraries
     $libraries = @(Get-SteamLibraries)
     $null = New-Note $group $(if ($libraries.Count) { $libraries -join '    ' } else { $Strings.SteamNotFound }) $width
@@ -113,33 +140,15 @@ function Add-SettingsControls($Form, $Draft, [hashtable]$Inputs) {
     })
     $removeButton = New-Button $buttons $Strings.Remove
     $removeButton.add_Click({ $list = $SettingsWindow.Inputs.Folders; if ($list.SelectedIndex -ge 0) { $list.Items.RemoveAt($list.SelectedIndex) } })
-    $Inputs.Wallpaper = New-CheckBox $group $Strings.SkipWallpaperEngine $values.SkipWallpaperEngine
 
-    $group = New-Group $right $Strings.WindowAndMonitor ($width + 26)
-    $Inputs.Windowed = New-CheckBox $group $Strings.WindowedGames $values.WindowedGames
-    $null = New-Note $group $Strings.WindowedNote $width
-    $monitors = Get-ScreenMonitors
-    $screens = @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { $_.Bounds.X }, { $_.Bounds.Y })
-    $Inputs.ScreenIds = @('External', 'Primary') + @($screens | ForEach-Object { $WindowApi::GetMonitorId($_.DeviceName) })
-    $names = @($Strings.ScreenExternal, $Strings.ScreenPrimaryChoice) + @($screens | ForEach-Object { Get-ScreenDescription $_ $monitors })
-    if ($Inputs.ScreenIds -notcontains $values.GameScreen) { $Inputs.ScreenIds += $values.GameScreen; $names += $Strings.ScreenAbsent }
-    $Inputs.Screen = New-ChoiceRow $group $Strings.GameScreen $names ([Array]::IndexOf($Inputs.ScreenIds, [string]$values.GameScreen))
-    $Inputs.Screen.Width = 250
-    $Inputs.Panel = New-CheckBox $group $Strings.ShowPanel $values.ShowPanel
-
-    $group = New-Group $right $Strings.PinWindow ($width + 26)
-    $hotKeyNames = $HotKeys.Keys | ForEach-Object { if ($_ -eq 'Off') { $Strings.Off } else { $_ } }
-    $Inputs.HotKey = New-ChoiceRow $group $Strings.HotKey $hotKeyNames ([Array]::IndexOf(@($HotKeys.Keys), $values.TopKey))
-    $null = New-Note $group $Strings.PinNote $width
-
-    $links = New-Stack $layout 'LeftToRight'
-    foreach ($link in @{ Text = $Strings.OpenBackups; Tag = $BackupDir }, @{ Text = $Strings.OpenLog; Tag = $LogFile }) {
-        $control = New-Control 'LinkLabel' $links ($link + @{ AutoSize = $true; Margin = '6,10,12,3' })
-        $control.add_LinkClicked({ Invoke-Item -LiteralPath $this.Tag })
+    $links = New-Stack $footer 'LeftToRight'
+    foreach ($link in @($Strings.OpenBackups, $BackupDir), @($Strings.OpenLog, $LogFile), @($Strings.OpenGitHub, $ProjectPage)) {
+        $control = New-Link $links $link[0] $link[1]
+        $control.add_LinkClicked({ Invoke-Logged { Start-Process $this.Tag } 'Opening the link' })
     }
-    $restoreLink = New-Control 'LinkLabel' $links @{ Text = "$($Strings.RestoreAndExit)..."; AutoSize = $true; Margin = '6,10,12,3' }
+    $restoreLink = New-Link $links "$($Strings.RestoreAndExit)..."
     $restoreLink.add_LinkClicked({ Invoke-Logged { Restore-GamesAndExit } 'Restoring the games' })
-    $buttons = New-Stack $layout 'LeftToRight'
+    $buttons = New-Stack $footer 'LeftToRight'
     $buttons.Anchor = 'Right'
     $saveButton = New-Button $buttons $Strings.Save
     $saveButton.add_Click({

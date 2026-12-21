@@ -44,7 +44,7 @@ Windows 10 / 11
 - 带反作弊的游戏只设置显卡，不改窗口。检测不一定完整，联机游戏请自行留意。
 - 不想让工具调整的游戏：在「当前游戏」面板点「忽略该游戏」，或在游戏列表点「忽略」。
 - 工具调整不了的游戏，面板会显示 ✗。这时请在游戏内设置，或用 [Magpie](https://github.com/Blinue/Magpie) 放大。
-- 不联网，不收集数据。
+- 只在启动时联网检查新版本，更新前会先询问，可在设置里关闭。不收集数据。
 
 <details>
 <summary><h2>繁體中文</h2></summary>
@@ -77,7 +77,7 @@ Windows 10 / 11
 - 有反作弊的遊戲只設定顯示卡，不改視窗。偵測不一定完整，連線遊戲請自行留意。
 - 不想讓工具調整的遊戲：在「目前遊戲」面板點「忽略此遊戲」，或在遊戲清單點「忽略」。
 - 工具調整不了的遊戲，面板會顯示 ✗。這時請在遊戲內設定，或用 [Magpie](https://github.com/Blinue/Magpie) 放大。
-- 不連網，不收集資料。
+- 只在啟動時連網檢查新版本，更新前會先詢問，可在設定裡關閉。不收集資料。
 
 </details>
 
@@ -112,7 +112,7 @@ Windows 10 / 11
 - アンチチート搭載ゲームは GPU だけを設定し、ウィンドウは変更しません。検出は完全ではないので、オンラインゲームではご注意ください。
 - 調整しないでほしいゲームは、「現在のゲーム」パネルの「このゲームは対象外にする」か、ゲーム一覧の「対象外にする」で除外できます。
 - 調整できないゲームでは、パネルに ✗ が表示されます。その場合はゲーム内の設定か、[Magpie](https://github.com/Blinue/Magpie) での拡大を試してください。
-- 通信もデータ収集もしません。
+- 通信するのは、起動時に新しいバージョンを確認するときだけです。更新の前に必ず確認し、設定でオフにできます。データは収集しません。
 
 </details>
 
@@ -147,7 +147,7 @@ Double-click the cat to open the "Current game" panel and resize the game window
 - For games with anti-cheat only the GPU is set, never the window. Detection is not perfect, so take care with online games.
 - To keep the tool away from a game, click "Leave this game alone" in the "Current game" panel, or "Leave alone" in the game list.
 - If the tool cannot adjust a game, the panel shows ✗. Then use the settings of the game, or enlarge it with [Magpie](https://github.com/Blinue/Magpie).
-- No network access, no data collection.
+- It only goes online to look for a new version at startup, and asks before updating. This can be turned off in the settings. No data is collected.
 
 </details>
 
