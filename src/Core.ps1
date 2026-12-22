@@ -1,7 +1,7 @@
 ﻿# Paths, settings, localized strings and logging.
 
 $AppName = 'WindowKitty'
-$AppVersion = '2.0.0'
+$AppVersion = '2.1.0'
 $ProjectPage = 'https://github.com/sanjuroku/WindowKitty'
 $AppId = 'WindowKitty'     # registry key and lock
 $DataDir = Join-Path $RootDir 'data'

@@ -187,6 +187,13 @@ namespace WindowKitty
             return text.ToString();
         }
 
+        public static string GetClass(IntPtr window)
+        {
+            var text = new StringBuilder(256);
+            GetClassNameW(window, text, text.Capacity);
+            return text.ToString();
+        }
+
         // In the units of GetWindowRect: for windows that Windows scales, GetClientRect alone gives unscaled values.
         public static Size GetClientSize(IntPtr window)
         {

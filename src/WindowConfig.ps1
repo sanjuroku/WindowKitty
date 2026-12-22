@@ -310,18 +310,27 @@ function Get-WindowChanges([string]$GameFolder, $DefaultSize, [hashtable]$State 
     }
 }
 
-function Get-SavedWindow([string]$GameFolder) {
+# With $State, the values from before the tool changed them
+function Get-SavedWindow([string]$GameFolder, [hashtable]$State = @{}) {
     foreach ($folder in Get-NearbyFolders $GameFolder) {
         if ($folder -like '*_Data') {
             $keyPath = Get-UnityKeyPath $folder
             if (-not $keyPath) { continue }
             $values = Read-UnitySettings $keyPath
+            foreach ($name in $UnityValues.Keys) {
+                $entry = $State["$keyPath|$($UnityValues[$name])"]
+                if ($entry) { $values[$name] = $entry.Old }
+            }
             if ($null -ne $values.Width) {
                 return [pscustomobject]@{ W = $values.Width; H = $values.Height; Windowed = Test-UnityWindowed $values }
             }
         } else {
             foreach ($file in Get-UnrealConfigs $folder $GameFolder) {
                 $values = Read-UnrealSettings $file
+                foreach ($name in @($values.Keys)) {
+                    $entry = $State["$file|$name"]
+                    if ($entry) { $values[$name] = [int]$entry.Old }
+                }
                 if ($values.ResolutionSizeX -and $values.ResolutionSizeY) {
                     return [pscustomobject]@{ W = $values.ResolutionSizeX; H = $values.ResolutionSizeY; Windowed = $values.FullscreenMode -eq 2 }
                 }

@@ -5,6 +5,7 @@ $StartupSeconds = 90    # a game window is only adjusted during this time after 
 $SettleSeconds = 8      # a window that stays this long counts as started
 $SizeRetrySeconds = 2   # between two attempts to set the size chosen by the user
 $SizeAttempts = 5
+$RpgMakerWindowPattern = '^RGSS Player$'
 $ManifestSeconds = 30   # a Steam manifest must be unchanged this long, so downloads are finished
 
 $TrackedGames = @{}
@@ -108,6 +109,14 @@ function Test-AltEnterEngine($Game) {
     return $false
 }
 
+# RPG Maker XP always draws 640x480 in the top left corner, a larger window only gets black borders.
+# Later versions stretch the picture. Replacements such as mkxp use another window class.
+function Test-FixedPicture($Game) {
+    $ini = [IO.Path]::ChangeExtension($Game.Path, '.ini')
+    $WindowApi::GetClass($Game.Window) -match $RpgMakerWindowPattern -and [IO.File]::Exists($ini) -and
+        [IO.File]::ReadAllText($ini) -match '(?mi)^\s*Library\s*=.*RGSS10'
+}
+
 # The state of a newly seen process, or nothing if it is not a game
 function New-TrackedGame([int]$ProcessId) {
     $path = $WindowApi::GetProcessPath($ProcessId)
@@ -125,8 +134,10 @@ function New-TrackedGame([int]$ProcessId) {
         AntiCheat    = Test-AntiCheat $folder
         UserIgnored  = Test-UserIgnored $folder
         Window       = $null
+        FixedPicture = $false    # a new window size would not change the picture
         Screen       = $null
         Placed       = @{}
+        Original     = @{}       # per window: its size before the tool changed it
         Sightings    = 0
         Attempt      = 0         # 1 = Alt+Enter sent, 2 = window style changed
         NextStep     = $now
@@ -166,7 +177,7 @@ function Remove-ClosedGames {
 # Runs every second.
 function Invoke-WindowTick {
     Remove-ClosedGames
-    foreach ($game in @($TrackedGames.Values)) { Update-ChosenSize $game }
+    foreach ($game in @($TrackedGames.Values)) { Read-OriginalSize $game; Update-ChosenSize $game }
     $window = $WindowApi::GetForegroundWindow()
     if ($window -eq [IntPtr]::Zero) { return }
     $id = [int]$WindowApi::GetProcessId($window)
@@ -180,7 +191,16 @@ function Invoke-WindowTick {
     if ($isMain -and -not $game.Ignored) {
         $isNew = -not $game.Window -and (Get-Date) -lt $game.Started.AddSeconds($StartupSeconds)
         if (-not $game.Window) { Write-Log "Game started, $(Get-WindowDescription $window): $($game.Path)" }
-        $game.Window = $window
+        if ($game.Window -ne $window) {
+            $game.Window = $window
+            $game.FixedPicture = Test-FixedPicture $game
+        }
+        if (-not $game.Original[$window]) {
+            # When the tool starts later than the game, the size may already be changed.
+            $until = if ((Get-Date) -lt $game.Started.AddSeconds($StartupSeconds)) { (Get-Date).AddSeconds($SettleSeconds) } else { [DateTime]::MinValue }
+            $game.Original[$window] = @{ Size = $null; Until = $until }
+            Read-OriginalSize $game
+        }
         $script:CurrentGameId = $id
         $leftAlone = $game.AntiCheat -or $game.UserIgnored   # the menu still opens the panel
         if ($isNew -and $Settings.ShowPanel -and -not $leftAlone) { Invoke-Logged { Show-GamePanel -Auto } 'Opening the panel' }
@@ -193,6 +213,31 @@ function Invoke-WindowTick {
     Confirm-GameSize $game
     $game.Sightings = if ($isMain) { $game.Sightings + 1 } else { 0 }
     if ($game.Sightings -ge 2) { Update-GameWindow $game $window }   # ignores splash screens
+}
+
+# Games may change their size while loading, so it is read until the window has settled.
+function Read-OriginalSize($Game) {
+    $window = $Game.Window
+    if (-not $window) { return }
+    $original = $Game.Original[$window]
+    if (-not $original -or (Get-Date) -gt $original.Until -or $WindowApi::IsMinimized($window) -or $WindowApi::IsFullscreen($window)) { return }
+    $size = $WindowApi::GetClientSize($window)
+    if (-not $size.IsEmpty) { $original.Size = $size }
+}
+
+# Called before the tool changes the window
+function Complete-OriginalSize($Game, [IntPtr]$Window) {
+    $original = $Game.Original[$Window]
+    if ($original) { $original.Until = [DateTime]::MinValue }
+}
+
+# The window size of the game itself, or nothing if it is unknown or the game starts fullscreen
+function Get-OriginalSize($Game) {
+    $state = Get-WindowState
+    if (@($state.Values | Where-Object Dir -eq $Game.Folder).Count) {
+        $saved = Get-SavedWindow $Game.Folder $state
+        if ($saved.Windowed) { return New-Object System.Drawing.Size($saved.W, $saved.H) }
+    } else { $Game.Original[$Game.Window].Size }
 }
 
 # Every step happens once per start,
@@ -219,6 +264,7 @@ function Update-GameWindow($Game, [IntPtr]$Window) {
         return
     }
     $Game.NextStep = (Get-Date).AddSeconds(3)
+    Complete-OriginalSize $Game $Window
     if ($Game.Attempt -eq 0 -and (Test-AltEnterEngine $Game)) {
         $Game.Attempt = 1
         if ($WindowApi::GetForegroundWindow() -eq $Window) { $WindowApi::SendAltEnter() }
@@ -247,7 +293,8 @@ function Move-GameToExternalScreen($Game, [IntPtr]$Window) {
 }
 
 function Set-GameStartSize($Game, [IntPtr]$Window) {
-    if (Get-ChosenSize $Game.Folder) { return }   # done by Update-ChosenSize
+    if ($Game.FixedPicture -or (Get-ChosenSize $Game.Folder)) { return }   # a chosen size is done by Update-ChosenSize
+    Complete-OriginalSize $Game $Window
     $target = $WindowApi::FitToScreen($Window)
     if (-not $target.IsEmpty) { $Game.SizeCheck = @{ Window = $Window; Target = $target; At = (Get-Date).AddSeconds(2) } }
 }
@@ -256,7 +303,7 @@ function Set-GameStartSize($Game, [IntPtr]$Window) {
 # Games may be busy or set their own size while loading, so it is tried again until it stays.
 function Update-ChosenSize($Game) {
     $window = $Game.Window
-    if ($Game.Sized -or -not $window) { return }
+    if ($Game.Sized -or $Game.FixedPicture -or -not $window) { return }
     $chosen = Get-ChosenSize $Game.Folder
     if (-not $chosen) { return }
     $now = Get-Date
@@ -276,6 +323,7 @@ function Update-ChosenSize($Game) {
     $moving = $Game.Screen -and -not $Game.Placed[$window]
     if (($small -or $moving) -and -not $settled) { return }
 
+    Complete-OriginalSize $Game $window
     if (Test-SameSize $size $chosen.W $chosen.H) {
         if ($now -ge $Game.NextSize.AddSeconds($SettleSeconds - $SizeRetrySeconds)) { Complete-ChosenSize $Game $chosen }
     } elseif ($Game.SizeTries -ge $SizeAttempts -or ($Game.SizeBefore -and -not (Test-SameSize $size $Game.SizeBefore.Width $Game.SizeBefore.Height))) {

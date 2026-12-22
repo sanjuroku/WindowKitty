@@ -1,5 +1,16 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 2.1.0 (2026-12-22)
+
+- 「当前游戏」面板能认出 RPG Maker XP 游戏：它们的画面大小固定，放大窗口只会出现黑边，所以停用大小选项，并提示改用 Magpie。
+- 面板新增「游戏原始大小」按钮，把窗口改回游戏自己的大小。「恢复默认」改名为「清除记住的大小」。
+- 「目前遊戲」面板能認出 RPG Maker XP 遊戲：它們的畫面大小固定，放大視窗只會出現黑邊，所以停用大小選項，並提示改用 Magpie。
+- 面板新增「遊戲原始大小」按鈕，把視窗改回遊戲自己的大小。「恢復預設」改名為「清除記住的大小」。
+- 「現在のゲーム」パネルが RPG Maker XP のゲームを見分けるようになりました。画面サイズが固定で、ウィンドウを広げても黒い余白が増えるだけなので、サイズ変更を無効にし、Magpie を案内します。
+- パネルに「ゲーム本来のサイズ」ボタンを追加しました。ウィンドウをゲーム自身のサイズに戻します。「既定に戻す」は「記憶したサイズを消去」に変わりました。
+- The "Current game" panel recognizes RPG Maker XP games. Their picture size is fixed and a larger window only adds black borders, so the size options are off and the panel suggests Magpie.
+- The panel has a new button, "Game's own size", which sets the window back to the size of the game itself. "Use default" is now "Forget size".
+
 ## 2.0.0 (2026-12-22)
 
 - 只剩一个 WindowKitty.exe，不用安装，不再依赖 Windows 即将淘汰的 VBScript。

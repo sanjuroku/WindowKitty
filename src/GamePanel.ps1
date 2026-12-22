@@ -64,8 +64,11 @@ function Show-GamePanel([switch]$Auto) {
     $null = New-Label $row $Strings.Size
     $Panel.Size = New-Control 'ComboBox' $row @{ Width = 170; Margin = '3,5,3,3' }
     $Panel.Apply = New-Button $row $Strings.Apply
+    $Panel.Original = New-Button $row $Strings.OriginalSize
+    $row = New-Stack $group 'LeftToRight'
+    $Panel.Keep = New-CheckBox $row $Strings.KeepSize $true
+    $Panel.Keep.Anchor = 'Left'
     $Panel.Reset = New-Button $row $Strings.ResetSize
-    $Panel.Keep = New-CheckBox $group $Strings.KeepSize $true
     $row = New-Stack $group 'LeftToRight'
     $Panel.Move = New-Button $row $Strings.MoveToOtherScreen
     $Panel.Pin = New-Button $row $Strings.PinGame
@@ -74,6 +77,7 @@ function Show-GamePanel([switch]$Auto) {
     $Panel.ShowBox = New-CheckBox $layout $Strings.ShowPanel $Settings.ShowPanel
 
     $Panel.Apply.add_Click({ Invoke-PanelAction { Set-PanelGameSize $args[0] } })
+    $Panel.Original.add_Click({ Invoke-PanelAction { Set-PanelOriginalSize $args[0] } })
     $Panel.Size.add_KeyDown({ if ($_.KeyCode -eq 'Return') { $_.SuppressKeyPress = $true; $Panel.Apply.PerformClick() } })
     $Panel.Reset.add_Click({ Invoke-PanelAction {
         Clear-ChosenSize $args[0].Folder
@@ -155,8 +159,22 @@ function Set-PanelGameSize($Game) {
             Set-PanelNote ($Strings.SizeRange -f $bounds.Width, $bounds.Height)
             return
         }
-        if ($Panel.Keep.Checked) { Set-ChosenSize $Game.Folder $width $height; $Panel.SavedAt = [DateTime]::MinValue }
     }
+    Start-PanelChange $Game $width $height $fullscreen
+}
+
+function Set-PanelOriginalSize($Game) {
+    if ($Game.AntiCheat) { Set-PanelNote $Strings.PanelAntiCheat; return }
+    $size = Get-OriginalSize $Game
+    if (-not $size) { Set-PanelNote $Strings.NoOriginalSize; return }
+    $Panel.Size.Text = "$($size.Width)x$($size.Height)"
+    Start-PanelChange $Game $size.Width $size.Height
+}
+
+function Start-PanelChange($Game, [int]$Width, [int]$Height, [bool]$Fullscreen) {
+    $keep = $Panel.Keep.Checked -and -not $Game.FixedPicture
+    if ($keep -and -not $Fullscreen) { Set-ChosenSize $Game.Folder $Width $Height; $Panel.SavedAt = [DateTime]::MinValue }
+    Complete-OriginalSize $Game $Game.Window
     $Game.Windowed = $Game.Sized = $true   # the automatic steps must not undo this
     $Game.Fit = $false
     $Game.SizeCheck = $null
@@ -165,7 +183,7 @@ function Set-PanelGameSize($Game) {
         if ($WindowApi::IsFullscreen($Game.Window)) { $null = $WindowApi::MakeWindowed($Game.Window); Start-Sleep -Milliseconds 300 }
         $null = $WindowApi::ResizeClient($Game.Window, $width, $height)
     }
-    $Panel.Pending = @{ Fullscreen = $fullscreen; W = $width; H = $height; Keep = $Panel.Keep.Checked; At = (Get-Date).AddSeconds(1.5) }
+    $Panel.Pending = @{ Fullscreen = $fullscreen; W = $width; H = $height; Keep = $keep; At = (Get-Date).AddSeconds(1.5) }
     Set-PanelNote $Strings.Verifying
 }
 
@@ -188,6 +206,7 @@ function Confirm-PanelChange($Size, [bool]$Fullscreen) {
 function Get-PanelStatus($Game, $Size, [bool]$Fullscreen, $Screen, $Chosen) {
     if ($Panel.Note) { return $Panel.Note }
     $info = if ($Game.AntiCheat) { $Strings.PanelAntiCheat }
+        elseif ($Game.FixedPicture -and -not $Fullscreen) { $Strings.PanelFixedPicture }
         elseif ($Game.UserIgnored) { $Strings.PanelIgnored }
         elseif (Test-KeepFullscreen $Game.Path (Get-ListEntries $FullscreenFile)) { $Strings.PanelKeepFullscreen }
         elseif (-not $Settings.WindowedGames) { $Strings.PanelWindowedOff }
@@ -207,8 +226,9 @@ function Get-PanelStatus($Game, $Size, [bool]$Fullscreen, $Screen, $Chosen) {
 function Update-GamePanel {
     if (-not (Test-WindowOpen $script:Panel)) { return }
     $game = Get-CurrentGame
-    foreach ($name in 'Apply', 'Reset', 'Move', 'Pin', 'Ignore', 'Size', 'Keep') { $Panel[$name].Enabled = [bool]$game }
+    foreach ($name in 'Original', 'Move', 'Pin', 'Ignore') { $Panel[$name].Enabled = [bool]$game }
     if (-not $game) {
+        foreach ($name in 'Size', 'Apply', 'Reset', 'Keep') { $Panel[$name].Enabled = $false }
         $Panel.GameId = 0
         $Panel.Game.Text = $Strings.NoGame
         foreach ($name in 'Window', 'Monitor', 'Gpu', 'NextStart') { $Panel[$name].Text = '-' }
@@ -222,7 +242,9 @@ function Update-GamePanel {
     $fullscreen = $WindowApi::IsFullscreen($window)
     $size = $WindowApi::GetClientSize($window)
     $screen = [System.Windows.Forms.Screen]::FromHandle($window)
-    $chosen = Get-ChosenSize $game.Folder
+    $chosen = if (-not $game.FixedPicture) { Get-ChosenSize $game.Folder }
+    foreach ($name in 'Size', 'Apply', 'Keep') { $Panel[$name].Enabled = -not $game.FixedPicture }
+    $Panel.Reset.Enabled = [bool](Get-ChosenSize $game.Folder)
 
     if ($Panel.Screen -ne $screen.DeviceName -and -not $minimized) { Set-PanelLocation }
     if ($Panel.GameId -ne $CurrentGameId) {
@@ -259,6 +281,7 @@ function Update-GamePanel {
     }
     $Panel.Monitor.Text = $(if ($screen.Primary) { $Strings.ScreenPrimary } else { $Strings.ScreenSecondary }) -f $screen.Bounds.Width, $screen.Bounds.Height
     $Panel.NextStart.Text = if ($chosen) { $Strings.NextChosen -f $chosen.W, $chosen.H }
+        elseif ($game.FixedPicture) { $Strings.NextFixed }
         elseif (-not $Panel.Saved) { $Strings.NextUnknown }
         else { $(if ($Panel.Saved.Windowed) { $Strings.NextWindowed } else { $Strings.NextFullscreen }) -f $Panel.Saved.W, $Panel.Saved.H }
 
