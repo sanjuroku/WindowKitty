@@ -4,16 +4,20 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
 namespace WindowKitty
 {
     // A form that can appear without taking the focus from the game.
+    // Always on top. The TopMost property is not used, because it activates the window when it is shown.
     public class QuietForm : Form
     {
+        const int ExTopMost = 0x8;
         public bool Quiet = true;
         protected override bool ShowWithoutActivation { get { return Quiet; } }
+        protected override CreateParams CreateParams { get { CreateParams values = base.CreateParams; values.ExStyle |= ExTopMost; return values; } }
     }
 
     public class HotKeyWindow : NativeWindow
@@ -66,6 +70,22 @@ namespace WindowKitty
             }
             return found;
         }
+
+        // Whether a folder holds a program that is not skipped. The depth is limited, so folders full of data stay cheap.
+        public static bool HasProgram(string root, Regex skip, int depth)
+        {
+            try
+            {
+                foreach (string file in Directory.EnumerateFiles(root, "*.exe"))
+                    if (!skip.IsMatch(Path.GetFileName(file))) return true;
+                if (depth == 0) return false;
+                foreach (string folder in Directory.EnumerateDirectories(root))
+                    if ((File.GetAttributes(folder) & (FileAttributes.Hidden | FileAttributes.ReparsePoint)) == 0 && HasProgram(folder, skip, depth - 1)) return true;
+            }
+            catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
+            return false;
+        }
     }
 
     public class WindowInfo
@@ -78,7 +98,7 @@ namespace WindowKitty
     public static class WindowApi
     {
         const int GwlStyle = -16, GwlExStyle = -20;
-        const long Popup = 0x80000000, Child = 0x40000000, Caption = 0x00C00000, SizeBox = 0x00040000, Overlapped = 0x00CF0000;
+        const long Popup = 0x80000000, Child = 0x40000000, Caption = 0x00C00000, SizeBox = 0x00040000, MinimizeBox = 0x00020000, Overlapped = 0x00CF0000;
         const long ExTopMost = 0x8, ExTransparent = 0x20, ExToolWindow = 0x80, ExLayered = 0x00080000;
         const uint NoSize = 0x1, NoMove = 0x2, NoZOrder = 0x4, NoActivate = 0x10, FrameChanged = 0x20, AsyncPos = 0x4000;
         static readonly IntPtr TopMostOrder = new IntPtr(-1), NoTopMostOrder = new IntPtr(-2);
@@ -146,6 +166,10 @@ namespace WindowKitty
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, StringBuilder path, ref uint length);
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool MoveFileExW(string source, string target, uint flags);
+        [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+        [DllImport("kernel32.dll")] static extern bool GetProcessTimes(IntPtr process, out long start, out long exit, out long kernel, out long user);
+
         static long GetStyle(IntPtr window) { return GetWindowLongPtrW(window, GwlStyle).ToInt64(); }
         static long GetExStyle(IntPtr window) { return GetWindowLongPtrW(window, GwlExStyle).ToInt64(); }
         static void SetStyle(IntPtr window, long style) { SetWindowLongPtrW(window, GwlStyle, new IntPtr(style)); }
@@ -169,6 +193,26 @@ namespace WindowKitty
                 uint length = 2048;
                 var path = new StringBuilder((int)length);
                 return QueryFullProcessImageNameW(process, 0, path, ref length) ? path.ToString() : "";
+            }
+            finally { CloseHandle(process); }
+        }
+
+        // Replaces the target in one step, on any file system.
+        public static void ReplaceFile(string source, string target)
+        {
+            if (!MoveFileExW(source, target, 0x9)) throw new IOException(new System.ComponentModel.Win32Exception().Message + ": " + target);
+        }
+
+        // When a running process was started, or null if it has ended. Together with the id it identifies the process.
+        public static DateTime? GetStartTime(uint processId)
+        {
+            IntPtr process = OpenProcess(0x1000, false, processId);
+            if (process == IntPtr.Zero) return null;
+            try
+            {
+                long start, exit, kernel, user;
+                uint code;
+                return GetExitCodeProcess(process, out code) && code == 259 && GetProcessTimes(process, out start, out exit, out kernel, out user) ? DateTime.FromFileTime(start) : (DateTime?)null;
             }
             finally { CloseHandle(process); }
         }
@@ -212,11 +256,14 @@ namespace WindowKitty
             return name == "Progman" || name == "WorkerW" || name == "Shell_TrayWnd" || name == "Shell_SecondaryTrayWnd";
         }
 
-        // A normal main window, not a popup or a desktop pet.
+        // A message box, e.g. an error at the start. Dialogs that are the window of a program can be minimized.
+        static bool IsMessageBox(IntPtr window) { return GetClass(window) == "#32770" && (GetStyle(window) & MinimizeBox) == 0; }
+
+        // A normal main window, not a popup, a message box or a desktop pet.
         public static bool IsMainWindow(IntPtr window)
         {
             return IsWindowVisible(window) && !IsIconic(window) && GetWindow(window, 4) == IntPtr.Zero
-                && (GetExStyle(window) & (ExLayered | ExTransparent | ExToolWindow)) == 0;
+                && (GetExStyle(window) & (ExLayered | ExTransparent | ExToolWindow)) == 0 && !IsMessageBox(window);
         }
 
         // Covers the whole screen without a title bar. Click-through overlays do not count.
@@ -293,7 +340,13 @@ namespace WindowKitty
                 width, height, AsyncPos | NoActivate | flags);
         }
 
-        public static bool MoveToScreen(IntPtr window, Screen screen)
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
+
+        // A program that was just started by the user may pass on its right to bring a window to the front.
+        public static void PassOnForeground() { AllowSetForegroundWindow(-1); }
+
+        // A normal window gets the given client size, if the screen is large enough.
+        public static bool MoveToScreen(IntPtr window, Screen screen, Size client)
         {
             if (IsHungAppWindow(window)) return false;
             Rectangle target = screen.Bounds, area = screen.WorkingArea;
@@ -303,7 +356,8 @@ namespace WindowKitty
                 RestoreIfMaximized(window);
                 Rect rect;
                 if (!GetWindowRect(window, out rect)) return false;
-                int width = Math.Min(rect.Width, area.Width), height = Math.Min(rect.Height, area.Height);
+                Size change = maximized ? Size.Empty : client - GetClientSize(window);
+                int width = Math.Min(rect.Width + change.Width, area.Width), height = Math.Min(rect.Height + change.Height, area.Height);
                 target = new Rectangle(area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height);
                 if (maximized)
                 {
