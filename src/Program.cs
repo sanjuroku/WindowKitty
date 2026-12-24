@@ -204,7 +204,7 @@ namespace WindowKitty
         {
             UpdateLanguage();
             if (pollTimer != null) pollTimer.Interval = Math.Max(10, App.Settings.PollSeconds) * 1000;
-            if (Ui.IsOpen(GamePanel.Instance)) GamePanel.Instance.ShowBox.Checked = App.Settings.ShowPanel;
+            GamePanel.Tick();
             Library.Refresh();
             Scanner.Start("Settings changed", true);
         }

@@ -31,6 +31,7 @@ namespace WindowKitty
         public int SizeTries;
         public Size? SizeBefore;
         public IntPtr StableWindow;
+        public bool SeenFromStart;
         public bool Reported;                 // the window after the startup time is logged
         public readonly HashSet<Size> ToolSizes = new HashSet<Size>();   // window sizes that come from the tool
         public DateTime? ReadToolSize;        // when the next one is read
@@ -137,11 +138,16 @@ namespace WindowKitty
                     ReadOriginalSize(game);
                 }
                 currentId = id;
-                if (isNew && App.Settings.ShowPanel && !game.AntiCheat && !game.UserIgnored) Log.Try("Opening the panel", () => GamePanel.Open(true));   // the menu still opens it for the others
+                if (isNew && !game.AntiCheat && !game.UserIgnored)   // the menu still opens the panel for the others
+                {
+                    game.SeenFromStart = true;
+                    if (AutoPanel.IsWanted(game.Folder)) Log.Try("Opening the panel", () => GamePanel.Open(true));
+                }
             }
             if (game.Window != IntPtr.Zero && !game.Reported && !starting)
             {
                 game.Reported = true;
+                if (game.SeenFromStart) Log.Try("Saving the panel choice", () => AutoPanel.SetKnown(game.Folder));   // not at once: a launcher may come before the game
                 Log.Write("After the startup time, " + Describe(game.Window) + ": " + game.Path);
             }
             if (DateTime.Now > game.Deadline || DateTime.Now < game.NextStep) return;

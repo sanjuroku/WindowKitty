@@ -8,6 +8,44 @@ using System.Windows.Forms;
 
 namespace WindowKitty
 {
+    // Whether the panel opens by itself when a game starts
+    static class AutoPanel
+    {
+        static Dictionary<string, bool?> games;   // the games started before, with the choice made in the panel
+
+        static Dictionary<string, bool?> Games
+        {
+            get
+            {
+                if (games != null) return games;
+                var loaded = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);
+                try { foreach (var item in Json.ReadList(App.PanelFile)) loaded[(string)item.Get("Dir")] = item.Get("Show") as bool?; }
+                catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is InvalidCastException) { Log.Write("The panel choices are damaged: " + error.Message); }
+                return games = loaded;
+            }
+        }
+
+        public static void Forget() { games = null; }
+
+        static bool? ChoiceOf(string game) { bool? choice; return Games.TryGetValue(game, out choice) ? choice : null; }
+
+        public static bool IsAlways(string game) { return ChoiceOf(game) ?? App.Settings.PanelFor == "Always"; }
+
+        public static bool IsWanted(string game)
+        {
+            bool isFirst = !Games.ContainsKey(game) && ChosenSizes.Get(game) == null;
+            return ChoiceOf(game) ?? (App.Settings.PanelFor == "Always" || App.Settings.PanelFor == "First" && isFirst);
+        }
+
+        public static void SetKnown(string game) { if (!Games.ContainsKey(game)) Set(game, null); }
+
+        public static void Set(string game, bool? show)
+        {
+            Games[game] = show;
+            Json.Write(App.PanelFile, Games.Select(item => new { Dir = item.Key, Show = item.Value }));
+        }
+    }
+
     // The "Current game" panel: shows what really happened to the game window and changes it.
     sealed class GamePanel : QuietForm
     {
@@ -103,15 +141,12 @@ namespace WindowKitty
             Label line = Ui.Line(layout);
             line.Width = 454;
             line.Margin = new Padding(3, 10, 3, 6);
-            ShowBox = Ui.CheckBox(layout, Strings.T("ShowPanel"), App.Settings.ShowPanel);
+            ShowBox = Ui.CheckBox(layout, Strings.T("ShowPanel"));
 
             SizeBox.KeyDown += (sender, e) => { if (e.KeyCode == Keys.Return) { e.SuppressKeyPress = true; Apply.PerformClick(); } };
-            ShowBox.CheckedChanged += (sender, e) => Log.Try("Saving the settings", () =>
+            ShowBox.CheckedChanged += (sender, e) => Log.Try("Saving the panel choice", () =>
             {
-                if (App.Settings.ShowPanel == ShowBox.Checked) return;
-                App.Settings.ShowPanel = ShowBox.Checked;
-                if (Ui.IsOpen(SettingsForm.Instance)) SettingsForm.Instance.PanelBox.Checked = ShowBox.Checked;
-                App.Settings.Save();
+                if (shown != null && ShowBox.Checked != AutoPanel.IsAlways(shown.Folder)) AutoPanel.Set(shown.Folder, ShowBox.Checked);
             });
             FormClosed += (sender, e) => ScreenMenu.Dispose();
 
@@ -255,8 +290,9 @@ namespace WindowKitty
 
         void ShowNoGame()
         {
-            foreach (Control control in new Control[] { Original, MoveButton, Pin, Ignore, SizeBox, Apply, Reset, Keep }) control.Enabled = false;
+            foreach (Control control in new Control[] { Original, MoveButton, Pin, Ignore, SizeBox, Apply, Reset, Keep, ShowBox }) control.Enabled = false;
             shown = null;
+            ShowBox.Checked = false;
             Game.Text = Strings.T("NoGame");
             WindowText.Text = MonitorText.Text = GpuText.Text = NextStart.Text = "-";
             Result.Text = Strings.T("NoGameHint");
@@ -293,6 +329,8 @@ namespace WindowKitty
                 SizeBox.Items.Add(Strings.T("FullscreenOnce"));
                 SizeBox.Text = GameWatcher.Text(chosen ?? size);
             }
+            ShowBox.Enabled = !game.AntiCheat && !game.UserIgnored;   // never opens by itself for them
+            ShowBox.Checked = AutoPanel.IsAlways(game.Folder);
             if ((DateTime.Now - savedAt).TotalSeconds >= 5)
             {
                 savedAt = DateTime.Now;

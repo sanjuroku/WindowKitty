@@ -22,7 +22,7 @@ namespace WindowKitty
     static class App
     {
         public const string Name = "WindowKitty";
-        public const string Version = "3.0.0";
+        public const string Version = "3.1.0";
         public const string ProjectPage = "https://github.com/sanjuroku/WindowKitty";
 
         public static string Id = Name;      // registry key and lock
@@ -35,6 +35,7 @@ namespace WindowKitty
         public static string SettingsFile { get { return Data("settings.json"); } }
         public static string GpuStateFile { get { return Data("gpu-state.json"); } }            // original GPU preferences, used to restore
         public static string WindowStateFile { get { return Data("windowed-state.json"); } }    // original window settings, used to restore
+        public static string PanelFile { get { return Data("panel.json"); } }
         public static string WindowSizeFile { get { return Data("window-size.json"); } }
 
         public static string Data(string name) { return Path.Combine(DataDir, name); }
@@ -176,9 +177,11 @@ namespace WindowKitty
         public bool HighGpuGames = true;
         public bool WindowedGames = true;
         public string GameScreen = "External";    // "External", "Primary" or the id of a monitor
-        public bool ShowPanel = true;
+        public string PanelFor = "Always";        // games that open the panel by themselves: "Always", "First" or "Never"
         public string TopKey = "Ctrl+Alt+T";
         public bool CheckUpdates = true;
+
+        public static readonly string[] PanelChoices = { "Always", "First", "Never" };
 
         // Modifiers (1 = Alt, 2 = Ctrl, 8 = Win) and virtual key code
         public static readonly string[] HotKeyNames = { "Ctrl+Alt+T", "Win+Ctrl+T", "F8", "Off" };
@@ -201,6 +204,7 @@ namespace WindowKitty
                     catch (Exception error) when (error is FormatException || error is InvalidCastException || error is OverflowException) { Log.Write("Setting " + field.Name + " is not valid, using the default"); }
                 }
                 if (saved.Get("GameScreen") == null && Equals(saved.Get("PreferExternal"), false)) settings.GameScreen = "Primary";   // the checkbox of 1.1.0 and earlier
+                if (saved.Get("PanelFor") == null && Equals(saved.Get("ShowPanel"), false)) settings.PanelFor = "Never";   // the checkbox of 3.0.0 and earlier
             }
             catch (Exception error)
             {
@@ -208,6 +212,7 @@ namespace WindowKitty
                 return new Settings();
             }
             if (!HotKeyNames.Contains(settings.TopKey)) settings.TopKey = HotKeyNames[0];
+            if (!PanelChoices.Contains(settings.PanelFor)) settings.PanelFor = PanelChoices[0];
             if (!Strings.Languages.Contains(settings.Language)) settings.Language = "auto";
             return settings;
         }

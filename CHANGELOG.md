@@ -1,5 +1,25 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 3.1.0 (2026-12-24)
+
+- 「当前游戏」面板何时自动显示，现在可以在设置里选：总是自动显示、只对初次设置的游戏自动显示、不自动显示。更新后，原来的选择会保留。
+- 面板底部的勾选改为只管当前这个游戏，并优先于设置里的选择。
+
+---
+
+- 「目前遊戲」面板何時自動顯示，現在可以在設定裡選：總是自動顯示、只對初次設定的遊戲自動顯示、不自動顯示。更新後，原來的選擇會保留。
+- 面板底部的勾選改為只管目前這個遊戲，並優先於設定裡的選擇。
+
+---
+
+- 「現在のゲーム」パネルを自動で表示するタイミングを、設定で選べるようになりました：常に自動で表示、初めて設定するゲームのみ自動で表示、自動で表示しない。更新後も、これまでの選択は引き継がれます。
+- パネルの一番下のチェックは、現在のゲームだけに適用されるようになりました。設定での選択よりも優先されます。
+
+---
+
+- You can now choose in the settings when the "Current game" panel opens by itself: always, only when a game is new, or never. Your previous choice is kept when you update.
+- The checkbox at the bottom of the panel now applies only to the current game and takes priority over the settings.
+
 ## 3.0.0 (2026-12-24)
 
 - 用 C# 重写了整个工具，功能和操作不变，窗口打开更快。更新后，原来的设置都会保留。

@@ -14,8 +14,8 @@ namespace WindowKitty
         sealed class Draft { public Settings Settings; public bool AutoStart; public string[] Folders; }
 
         public static SettingsForm Instance;
-        public ComboBox LanguageBox, ScreenBox, HotKeyBox, PollBox, ScanBox;
-        public CheckBox AutoStart, Updates, Windowed, PanelBox, GpuBox, Notify, Wallpaper;
+        public ComboBox LanguageBox, ScreenBox, PanelBox, HotKeyBox, PollBox, ScanBox;
+        public CheckBox AutoStart, Updates, Windowed, GpuBox, Notify, Wallpaper;
         public NumericUpDown Backups;
         public ListBox Folders;
         public Button ApplyLanguage, SaveButton, CloseButton;
@@ -82,7 +82,7 @@ namespace WindowKitty
             AutoStart.Checked = draft.AutoStart;
             Updates.Checked = values.CheckUpdates;
             Windowed.Checked = values.WindowedGames;
-            PanelBox.Checked = values.ShowPanel;
+            select(PanelBox, Array.IndexOf(Settings.PanelChoices, values.PanelFor));
             GpuBox.Checked = values.HighGpuGames;
             Notify.Checked = values.NotifyNewGames;
             Wallpaper.Checked = values.SkipWallpaperEngine;
@@ -98,7 +98,7 @@ namespace WindowKitty
                 {
                     Language = Strings.Languages[LanguageBox.SelectedIndex], NotifyNewGames = Notify.Checked, PollSeconds = PollChoices[PollBox.SelectedIndex], FullScanHours = ScanChoices[ScanBox.SelectedIndex],
                     SkipWallpaperEngine = Wallpaper.Checked, BackupKeep = (int)Backups.Value, HighGpuGames = GpuBox.Checked, WindowedGames = Windowed.Checked, GameScreen = screenIds[ScreenBox.SelectedIndex],
-                    ShowPanel = PanelBox.Checked, TopKey = Settings.HotKeyNames[HotKeyBox.SelectedIndex], CheckUpdates = Updates.Checked
+                    PanelFor = Settings.PanelChoices[PanelBox.SelectedIndex], TopKey = Settings.HotKeyNames[HotKeyBox.SelectedIndex], CheckUpdates = Updates.Checked
                 },
                 AutoStart = AutoStart.Checked,
                 Folders = Folders.Items.Cast<string>().ToArray()
@@ -170,7 +170,9 @@ namespace WindowKitty
             if (!screenIds.Contains(draft.Settings.GameScreen)) { screenIds.Add(draft.Settings.GameScreen); names.Add(Strings.T("ScreenAbsent")); }
             ScreenBox = Choice(group, Strings.T("GameScreen"), names);
             ScreenBox.Width = 250;
-            PanelBox = Ui.CheckBox(group, Strings.T("ShowPanel"));
+            PanelBox = Choice(group, Strings.T("PanelFor"), Settings.PanelChoices.Select(choice => Strings.T("PanelFor" + choice)));
+            PanelBox.Width = 250;
+            Ui.Note(group, Strings.T("PanelForNote"), TextWidth);
 
             group = Ui.Group(left, Strings.T("PinWindow"), width);
             HotKeyBox = Choice(group, Strings.T("HotKey"), Settings.HotKeyNames.Select(name => name == "Off" ? Strings.T("Off") : name));
