@@ -15,6 +15,7 @@ namespace WindowKitty
     {
         public string Kind, Dir, Path, Name;
         public object Old, New;
+        public object Previous;   // what the tool wrote before New, as long as it is not sure that New was written
         public string Id { get { return Path + "|" + Name; } }
     }
 
@@ -29,13 +30,21 @@ namespace WindowKitty
             var state = new WindowState();
             foreach (var item in Json.ReadList(App.WindowStateFile))
             {
-                var entry = new WindowValue { Kind = (string)item.Get("Kind"), Dir = (string)item.Get("Dir"), Path = (string)item.Get("Path"), Name = (string)item.Get("Name"), Old = item.Get("Old"), New = item.Get("New") };
+                var entry = new WindowValue { Kind = (string)item.Get("Kind"), Dir = (string)item.Get("Dir"), Path = (string)item.Get("Path"), Name = (string)item.Get("Name"), Old = item.Get("Old"), New = item.Get("New"), Previous = item.Get("Previous") };
                 state[entry.Id] = entry;
             }
             return state;
         }
 
-        public void Save() { Json.Write(App.WindowStateFile, Values.Select(entry => new { entry.Kind, entry.Dir, entry.Path, entry.Name, entry.Old, entry.New })); }
+        public void Save()
+        {
+            Json.Write(App.WindowStateFile, Values.Select(entry =>
+            {
+                var item = new Dictionary<string, object> { { "Kind", entry.Kind }, { "Dir", entry.Dir }, { "Path", entry.Path }, { "Name", entry.Name }, { "Old", entry.Old }, { "New", entry.New } };
+                if (entry.Previous != null) item["Previous"] = entry.Previous;
+                return item;
+            }));
+        }
         public bool Knows(string game) { return Values.Any(entry => entry.Dir.Equals(game, StringComparison.OrdinalIgnoreCase)); }
         public WindowValue Find(string path, string name) { WindowValue entry; return TryGetValue(path + "|" + name, out entry) ? entry : null; }
     }
@@ -378,6 +387,7 @@ namespace WindowKitty
                 string current = Read(entry);
                 if (current == Convert.ToString(entry.New) || !sizes.Any(size => (width ? size.Width : size.Height).ToString() == current)) continue;
                 entry.New = entry.Kind == "reg" ? int.Parse(current) : (object)current;
+                entry.Previous = null;
                 changed = true;
             }
             return changed;
@@ -416,37 +426,72 @@ namespace WindowKitty
             WindowState state = WindowState.Load();
             List<WindowValue> changes = FindChanges(games, Screens.DefaultSize(Screens.Target()), state);
             if (changes.Count == 0) return names.ToList();
+            var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (WindowValue change in changes)
             {
                 WindowValue known;
-                if (state.TryGetValue(change.Id, out known)) { known.New = change.New; known.Dir = change.Dir; } else state[change.Id] = change;
+                if (!state.TryGetValue(change.Id, out known)) { state[change.Id] = change; added.Add(change.Id); continue; }
+                if (!IsSame(change.Old, known.Previous)) known.Previous = IsSame(known.New, change.New) ? null : known.New;
+                known.New = change.New;
+                known.Dir = change.Dir;
             }
-            state.Save();
+            state.Save();   // before the games are changed, so that the original values are never lost
+            bool corrected = false;
             foreach (WindowValue change in changes)
             {
-                try { Write(change, change.New); names.Add(Path.GetFileName(change.Dir)); }
-                catch (Exception error) { Log.Write("Cannot change " + change.Path + ": " + error.Message); }
+                WindowValue entry = state[change.Id];
+                try
+                {
+                    Write(change, change.New);
+                    names.Add(Path.GetFileName(change.Dir));
+                }
+                catch (Exception error)
+                {
+                    Log.Write("Cannot change " + change.Path + ": " + error.Message);
+                    if (added.Contains(change.Id)) { state.Remove(change.Id); corrected = true; }
+                    else if (entry.Previous != null) entry.New = entry.Previous;   // still the value in the game
+                }
+                corrected |= entry.Previous != null;
+                entry.Previous = null;
             }
+            if (corrected) state.Save();
             return names.ToList();
         }
 
-        // Restores all games, or only those that must not be changed any more. Running games are skipped and restored later.
+        static bool IsSame(object value, object other) { return value != null && other != null && Convert.ToString(value) == Convert.ToString(other); }
+
+        // The value that counts as written by the tool. If it was ended while changing a game, that may still be the one before.
+        static object WrittenValue(WindowValue entry) { return entry.Previous != null && IsSame(Read(entry), entry.Previous) ? entry.Previous : entry.New; }
+
+        // Reads the files of the game, so it is slow for many games.
+        static bool MustNotChange(string game, List<string> keepOwn) { return KeepsFullscreen(game + "\\", keepOwn) || Library.HasAntiCheat(game); }
+
+        // The changed games that must not be changed any more. Changes nothing.
+        public static List<string> FindRestores(WindowState state)
+        {
+            List<string> keepOwn = KeepOwnEntries();
+            return state.Values.Select(entry => entry.Dir).Distinct(StringComparer.OrdinalIgnoreCase).Where(game => MustNotChange(game, keepOwn)).ToList();
+        }
+
+        // Restores all games, or those of the given ones that must not be changed any more. Running games are skipped and restored later.
         // Returns how many values could not be restored.
-        public static int Restore(bool all = false)
+        public static int Restore() { return Restore(null); }
+        public static int Restore(IEnumerable<string> games)
         {
             WindowState state = WindowState.Load();
             if (state.Count == 0) return 0;
             List<string> keepOwn = KeepOwnEntries(), restored = new List<string>();
+            HashSet<string> wanted = games == null ? null : new HashSet<string>(games, StringComparer.OrdinalIgnoreCase);
             var running = new Lazy<List<string>>(RunningPaths);
             foreach (var group in state.Values.GroupBy(entry => entry.Dir, StringComparer.OrdinalIgnoreCase).ToList())
             {
                 string game = group.Key;
-                if (!all && !KeepsFullscreen(game + "\\", keepOwn) && !Library.HasAntiCheat(game) || IsRunning(game, running.Value)) continue;
+                if (wanted != null && !(wanted.Contains(game) && MustNotChange(game, keepOwn)) || IsRunning(game, running.Value)) continue;
                 Size? chosen = ChosenSizes.Get(game);
                 if (chosen != null) Log.Try("Reading the saved size", () => Adopt(group, new[] { chosen.Value }));
                 foreach (WindowValue entry in group.ToList())
                 {
-                    try { Write(entry, entry.Old, entry.New); state.Remove(entry.Id); }
+                    try { Write(entry, entry.Old, WrittenValue(entry)); state.Remove(entry.Id); }
                     catch (Exception error) { Log.Write("Cannot restore " + entry.Path + ": " + error.Message); }
                 }
                 restored.Add(Path.GetFileName(game));

@@ -19,7 +19,7 @@ namespace WindowKitty
             if (ignored)
             {
                 ListFile.Ignore.Add(games);
-                WindowConfig.Restore();
+                WindowConfig.Restore(games);
             }
             else
             {
@@ -41,7 +41,7 @@ namespace WindowKitty
             else
             {
                 ListFile.Fullscreen.Add(games);
-                WindowConfig.Restore();
+                WindowConfig.Restore(games);
             }
             LogChoice("Window mode set by the user, windowed = " + windowed, games);
         }
@@ -117,6 +117,7 @@ namespace WindowKitty
         readonly DataTable table = new DataTable();
         int loads;              // only the newest result is shown
         bool loadingAll;
+        readonly HashSet<string> loadingGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // not shown yet
         public bool Loading;
 
         public static void Open()
@@ -230,8 +231,9 @@ namespace WindowKitty
         // Reads the rows in the background, so the window can be used meanwhile.
         void LoadRows(IList<string> only)
         {
-            if (loadingAll) only = null;
-            loadingAll = only == null;
+            loadingAll |= only == null;
+            if (only != null) loadingGames.UnionWith(only);
+            only = loadingAll ? null : loadingGames.ToList();   // replaces a search that is still running
             Loading = true;
             UpdateCount();
             int load = ++loads;
@@ -239,6 +241,7 @@ namespace WindowKitty
             {
                 if (!Ui.IsOpen(this) || load != loads) { if (task.IsFaulted) task.Exception.ToString(); return; }
                 Loading = loadingAll = false;
+                loadingGames.Clear();
                 if (task.IsFaulted) Log.Write("Loading the game list failed: " + task.Exception.GetBaseException().Message);
                 else Log.Try("Showing the game list", () => ShowRows(task.Result, only));
                 UpdateCount();

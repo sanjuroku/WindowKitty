@@ -102,7 +102,8 @@ namespace WindowKitty
                 Games.Remove(game.ProcessId);
                 if (game.ProcessId == currentId) GamePanel.CloseAutomatic();
                 Log.Try("Reading the saved size", () => WindowConfig.AdoptSizes(game.Folder, game.ToolSizes));
-                Scanner.ApplyWindowed("Game closed", new[] { game.Folder });   // the game may have saved its own settings again
+                var games = new[] { game.Folder };
+                Scanner.ApplyWindowed("Game closed", games, games);   // the game may have saved its own settings again
             }
         }
 

@@ -1,5 +1,33 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 3.1.1 (2026-12-28)
+
+- 修复：游戏设置写入失败或中途被打断后，还原时可能回不到最初的设置。
+- 修复：从 1.3.2 安装版更新时如果中途出错，下次启动会用旧数据盖掉新的设置。现在会接着做完。
+- 能识别 EA 的反作弊，不会改动这类游戏的窗口。设置文件保存到一半时出错，也不会损坏。
+- 「全部还原并退出」有一步失败时，其他步骤照常完成，并说明原因。关闭游戏时不再短暂卡住，游戏列表会显示最新状态。
+
+---
+
+- 修正：遊戲設定寫入失敗或中途被中斷後，還原時可能回不到最初的設定。
+- 修正：從 1.3.2 安裝版更新時如果中途出錯，下次啟動會用舊資料蓋掉新的設定。現在會接著做完。
+- 能識別 EA 的反作弊，不會改動這類遊戲的視窗。設定檔儲存到一半時出錯，也不會損壞。
+- 「全部還原並結束」有一步失敗時，其他步驟照常完成，並說明原因。關閉遊戲時不再短暫卡住，遊戲清單會顯示最新狀態。
+
+---
+
+- 修正：ゲームの設定の書き込みに失敗したり途中で中断したりすると、元の設定に戻せないことがありました。
+- 修正：1.3.2 のインストール版からの更新が途中で失敗すると、次回の起動時に新しい設定が古いデータで上書きされていました。今後は続きから処理します。
+- EA のアンチチートを認識し、対象ゲームのウィンドウには触れないようになりました。設定ファイルは、保存中に問題が起きても壊れません。
+- 「すべて元に戻して終了」の一部が失敗しても、残りの処理を続け、理由を表示します。ゲーム終了時に一瞬固まる問題を修正し、ゲーム一覧に最新の状態が表示されるようになりました。
+
+---
+
+- Fixed: after a game's settings could not be written, or writing was interrupted, restoring could miss the original settings.
+- Fixed: if the update from an installed 1.3.2 failed halfway, the next start replaced newer settings with the old data. It now continues where it stopped.
+- EA's anti-cheat is recognized, and the windows of those games are left alone. Settings files are no longer damaged if something goes wrong while saving.
+- If one step of "Undo everything and exit" fails, the others are still completed and the reason is shown. Closing a game no longer causes a short freeze, and the game list shows the latest state.
+
 ## 3.1.0 (2026-12-24)
 
 - 「当前游戏」面板何时自动显示，现在可以在设置里选：总是自动显示、只对初次设置的游戏自动显示、不自动显示。更新后，原来的选择会保留。

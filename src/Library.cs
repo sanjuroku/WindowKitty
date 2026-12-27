@@ -12,13 +12,13 @@ namespace WindowKitty
     sealed class Library
     {
         // Installers, crash reporters, runtimes and other helpers that are not games
-        public static readonly Regex SkipFile = new Regex(@"^(unins.*|.*crash.*|.*redist.*|dxsetup|dxwebsetup|.*setup.*|.*install.*|.*updater.*|.*webhelper.*|.*reporter.*|dotnet.*|python.*|7z.*|zsync|zsyncmake|createdump|notification_helper|nwjc|elevate|chromedriver|ffmpeg|msgfmt|.*workshop.*(upload|helper).*|EOSBootstrapper.*|EACLauncher|.*config|.*configuration|settings?|.*editor|gmlive-server.*|SupportTools?|.*設定|.*设置|\._.*)\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        public static readonly Regex SkipFile = new Regex(@"^(unins.*|.*crash.*|.*redist.*|dxsetup|dxwebsetup|.*setup.*|.*install.*|.*updater.*|.*webhelper.*|.*reporter.*|dotnet.*|python.*|7z.*|zsync|zsyncmake|createdump|notification_helper|nwjc|elevate|chromedriver|ffmpeg|msgfmt|.*workshop.*(upload|helper).*|EOSBootstrapper.*|EACLauncher|EAAntiCheat.*|.*config|.*configuration|settings?|.*editor|gmlive-server.*|SupportTools?|.*設定|.*设置|\._.*)\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex SkipFolder = new Regex(@"\\(_?CommonRedist|Redist|DirectX|vcredist|dotNetFx|__Installer|Installers?|__MACOSX)\\", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex Wallpaper = new Regex(@"\\wallpaper_engine(\\|$)", RegexOptions.IgnoreCase);
         static readonly Regex JavaFolder = new Regex(@"\\jre\\bin\\", RegexOptions.IgnoreCase);
         static readonly Regex JavaProgram = new Regex(@"^javaw?\.exe$", RegexOptions.IgnoreCase);
         static readonly Regex AntiCheat = new Regex(@"^(EasyAntiCheat.*|BattlEye|AntiCheatExpert|GameGuard|XIGNCODE.*)$", RegexOptions.IgnoreCase);
-        static readonly Regex Neac = new Regex(@"Neac(Client|Safe|Interface)[^\\]*\.(exe|dll|sys)$", RegexOptions.IgnoreCase);   // NetEase, its files are next to the game program
+        static readonly Regex AntiCheatFile = new Regex(@"(Neac(Client|Safe|Interface)|\\EAAntiCheat\.)[^\\]*\.(exe|dll|sys)$", RegexOptions.IgnoreCase);   // NetEase and EA, their files are next to the game program
 
         // Subfolders with these names are parts of one game, not games of their own.
         static readonly Regex PartFolder = new Regex(@"^(bin.*|binaries|(x|win)?(32|64|86)([-_ ]?bit)?|x86_64|win.*(32|64)|windows.*|engine|games?|data|modules?|tools?|utils?|system|launcher|support|plugins?|lib|app|conf(ig)?|patch.*|update.*|extras?|bonus)$", RegexOptions.IgnoreCase);
@@ -136,15 +136,15 @@ namespace WindowKitty
             foreach (string folder in Nearby(game))
             {
                 string binaries = folder + @"\Binaries\Win64";
-                if (AntiCheat.IsMatch(Path.GetFileName(folder)) || File.Exists(folder + @"\start_protected_game.exe") || HasNeac(folder)) return true;
-                if (Directory.Exists(binaries) && (Directory.Exists(binaries + @"\BattlEye") || Directory.Exists(binaries + @"\EasyAntiCheat") || HasNeac(binaries))) return true;
+                if (AntiCheat.IsMatch(Path.GetFileName(folder)) || File.Exists(folder + @"\start_protected_game.exe") || HasAntiCheatFile(folder)) return true;
+                if (Directory.Exists(binaries) && (Directory.Exists(binaries + @"\BattlEye") || Directory.Exists(binaries + @"\EasyAntiCheat") || HasAntiCheatFile(binaries))) return true;
             }
             return false;
         }
 
-        static bool HasNeac(string folder)
+        static bool HasAntiCheatFile(string folder)
         {
-            try { return Directory.GetFiles(folder, "*neac*").Any(file => Neac.IsMatch(file)); }
+            try { return Directory.EnumerateFiles(folder).Any(file => AntiCheatFile.IsMatch(file)); }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { return false; }
         }
 

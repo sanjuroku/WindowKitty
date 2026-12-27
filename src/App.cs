@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Web.Script.Serialization;
 
 [assembly: AssemblyTitle("WindowKitty")]
@@ -22,7 +23,7 @@ namespace WindowKitty
     static class App
     {
         public const string Name = "WindowKitty";
-        public const string Version = "3.1.0";
+        public const string Version = "3.1.1";
         public const string ProjectPage = "https://github.com/sanjuroku/WindowKitty";
 
         public static string Id = Name;      // registry key and lock
@@ -83,6 +84,29 @@ namespace WindowKitty
         }
     }
 
+    static class SafeFile
+    {
+        const int Attempts = 5;
+        static readonly object Gate = new object();   // Windows cannot replace a file that the search in the background is reading
+
+        public static string Read(string path) { lock (Gate) return File.ReadAllText(path); }
+        public static string[] ReadLines(string path) { lock (Gate) return File.ReadAllLines(path); }
+
+        // Writes to a temporary file first, so that a crash cannot destroy the file.
+        public static void Write(string path, string text)
+        {
+            lock (Gate)
+            {
+                File.WriteAllText(path + ".tmp", text, Encoding.UTF8);
+                for (int attempt = 1; ; attempt++)
+                {
+                    try { WindowApi.ReplaceFile(path + ".tmp", path); return; }
+                    catch (IOException) when (attempt < Attempts) { Thread.Sleep(40); }   // e.g. a virus scanner is reading it
+                }
+            }
+        }
+    }
+
     static class Json
     {
         static JavaScriptSerializer Serializer { get { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }; } }
@@ -92,18 +116,12 @@ namespace WindowKitty
         public static List<Dictionary<string, object>> ReadList(string path)
         {
             if (!File.Exists(path)) return new List<Dictionary<string, object>>();
-            string text = File.ReadAllText(path).Trim();
+            string text = SafeFile.Read(path).Trim();
             if (text.StartsWith("{")) text = "[" + text + "]";
             return (Serializer.Deserialize<List<Dictionary<string, object>>>(text) ?? new List<Dictionary<string, object>>()).Where(item => item != null).ToList();
         }
 
-        // Writes to a temporary file first, so that a crash cannot destroy the original values.
-        public static void Write(string path, object value)
-        {
-            string text = Serializer.Serialize(value).Replace("},{", "},\r\n{");
-            File.WriteAllText(path + ".tmp", text, Encoding.UTF8);
-            WindowApi.ReplaceFile(path + ".tmp", path);
-        }
+        public static void Write(string path, object value) { SafeFile.Write(path, Serializer.Serialize(value).Replace("},{", "},\r\n{")); }
 
         public static object Get(this Dictionary<string, object> item, string name)
         {
@@ -133,8 +151,8 @@ namespace WindowKitty
         ListFile(string name) { this.name = name; }
         public string FilePath { get { return App.Data(name); } }
 
-        string[] Lines() { return File.Exists(FilePath) ? File.ReadAllLines(FilePath) : new string[0]; }
-        public void Write(IEnumerable<string> lines) { File.WriteAllLines(FilePath, lines, Encoding.UTF8); }
+        string[] Lines() { return File.Exists(FilePath) ? SafeFile.ReadLines(FilePath) : new string[0]; }
+        public void Write(IEnumerable<string> lines) { SafeFile.Write(FilePath, string.Concat(lines.Select(line => line + "\r\n"))); }
         public List<string> Entries() { return Lines().Select(line => line.Trim()).Where(line => line != "" && line[0] != '#').ToList(); }
 
         // Entries are written as \Game\ so that excluding "Clue" does not exclude "ClueCluedo".
@@ -195,7 +213,7 @@ namespace WindowKitty
             if (!File.Exists(App.SettingsFile)) return settings;
             try
             {
-                var saved = Json.ReadObject(File.ReadAllText(App.SettingsFile));
+                var saved = Json.ReadObject(SafeFile.Read(App.SettingsFile));
                 foreach (FieldInfo field in Fields)
                 {
                     object value = saved.Get(field.Name);
@@ -224,7 +242,7 @@ namespace WindowKitty
             App.Settings = this;
             var serializer = new JavaScriptSerializer();
             string lines = string.Join(",\r\n", Fields.Select(field => "    \"" + field.Name + "\": " + serializer.Serialize(field.GetValue(this))));
-            File.WriteAllText(App.SettingsFile, "{\r\n" + lines + "\r\n}\r\n", Encoding.UTF8);
+            SafeFile.Write(App.SettingsFile, "{\r\n" + lines + "\r\n}\r\n");
         }
     }
 

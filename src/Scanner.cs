@@ -13,7 +13,7 @@ namespace WindowKitty
     {
         public static double ManifestSeconds = 30;   // a Steam manifest must be unchanged this long, so downloads are finished
 
-        sealed class Result { public Library Library; public List<string> Programs, Games; }
+        sealed class Result { public Library Library; public List<string> Programs, Games, Restores; }
 
         static Task<Result> job;
         static string reason, next;
@@ -29,11 +29,13 @@ namespace WindowKitty
         {
             Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
             var library = new Library();
+            WindowState state = WindowState.Load();
             return new Result
             {
                 Library = library,
                 Programs = App.Settings.HighGpuGames ? Library.FindPrograms(library.ScanFolders) : new List<string>(),
-                Games = App.Settings.WindowedGames ? WindowConfig.FindChanges(library.GameFolders(), defaultSize, WindowState.Load()).Select(change => change.Dir).Distinct().ToList() : new List<string>()
+                Games = App.Settings.WindowedGames ? WindowConfig.FindChanges(library.GameFolders(), defaultSize, state).Select(change => change.Dir).Distinct().ToList() : new List<string>(),
+                Restores = WindowConfig.FindRestores(state)
             };
         }
 
@@ -64,7 +66,7 @@ namespace WindowKitty
             if (!done.IsFaulted)
             {
                 Library.Use(done.Result.Library);
-                changed = Complete(reason, done.Result.Programs.Where(path => !ListFile.GpuExclude.Matches(path)).ToList(), done.Result.Games);   // the list may have changed since the start
+                changed = Complete(reason, done.Result.Programs.Where(path => !ListFile.GpuExclude.Matches(path)).ToList(), done.Result.Games, done.Result.Restores);   // the list may have changed since the start
             }
             if (changed || showList) GameListForm.Reload();
             showList = false;
@@ -73,10 +75,10 @@ namespace WindowKitty
         // Scans the given games at once.
         public static void ScanNow(string why, List<string> games)
         {
-            Complete(why, App.Settings.HighGpuGames ? Library.FindPrograms(games) : new List<string>(), games);
+            Complete(why, App.Settings.HighGpuGames ? Library.FindPrograms(games) : new List<string>(), games, games);
         }
 
-        static bool Complete(string why, List<string> programs, List<string> games)
+        static bool Complete(string why, List<string> programs, List<string> games, List<string> restores)
         {
             bool changed = false;
             Log.Try("Setting the GPU", () =>
@@ -88,17 +90,18 @@ namespace WindowKitty
                 List<string> names = paths.Select(path => Path.GetFileName(Library.Current.GameOf(path) ?? path)).Distinct().OrderBy(name => name).ToList();
                 if (App.Settings.NotifyNewGames) Notifications.Show(Strings.T("GpuChanged"), Strings.Join(names));
             });
-            changed |= ApplyWindowed(why, games, true);
+            changed |= ApplyWindowed(why, games, restores, true);
             StatusChanged();
             return changed;
         }
 
-        public static bool ApplyWindowed(string why, IEnumerable<string> games, bool notify = false)
+        // "restores" are the games that may have to be restored. The others are checked by the search in the background.
+        public static bool ApplyWindowed(string why, IList<string> games, IList<string> restores, bool notify = false)
         {
             bool changed = false;
             Log.Try("Setting windowed mode", () =>
             {
-                WindowConfig.Restore(!App.Settings.WindowedGames);
+                WindowConfig.Restore(App.Settings.WindowedGames ? restores : null);
                 if (!App.Settings.WindowedGames) return;
                 List<string> names = WindowConfig.Apply(games);
                 if (names.Count == 0) return;

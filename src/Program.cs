@@ -36,7 +36,7 @@ namespace WindowKitty
         {
             Application.ThreadException += (sender, e) => Log.Write("Unexpected error: " + e.Exception);
             ResetHiddenStart();
-            Log.Try("Moving from the installed version", Setup.ImportOldInstallation);
+            Setup.ImportOldInstallation();
             using (var mutex = new Mutex(false, @"Local\" + App.Id))
             {
                 bool owned;
