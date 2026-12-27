@@ -23,7 +23,7 @@ namespace WindowKitty
     static class App
     {
         public const string Name = "WindowKitty";
-        public const string Version = "3.1.1";
+        public const string Version = "3.1.2";
         public const string ProjectPage = "https://github.com/sanjuroku/WindowKitty";
 
         public static string Id = Name;      // registry key and lock
@@ -92,16 +92,30 @@ namespace WindowKitty
         public static string Read(string path) { lock (Gate) return File.ReadAllText(path); }
         public static string[] ReadLines(string path) { lock (Gate) return File.ReadAllLines(path); }
 
-        // Writes to a temporary file first, so that a crash cannot destroy the file.
-        public static void Write(string path, string text)
+        // Writes to a temporary file first, so that a crash or a power failure cannot destroy the file.
+        public static void Write(string path, string text, Encoding encoding = null)
         {
             lock (Gate)
             {
-                File.WriteAllText(path + ".tmp", text, Encoding.UTF8);
-                for (int attempt = 1; ; attempt++)
+                if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0) throw new UnauthorizedAccessException("The file is read-only: " + path);
+                string temporary = path + ".tmp";
+                try
                 {
-                    try { WindowApi.ReplaceFile(path + ".tmp", path); return; }
-                    catch (IOException) when (attempt < Attempts) { Thread.Sleep(40); }   // e.g. a virus scanner is reading it
+                    using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write))
+                    {
+                        using (var writer = new StreamWriter(stream, encoding ?? Encoding.UTF8, 4096, true)) writer.Write(text);
+                        stream.Flush(true);   // onto the disk, before the old file is replaced
+                    }
+                    for (int attempt = 1; ; attempt++)
+                    {
+                        try { WindowApi.ReplaceFile(temporary, path); return; }
+                        catch (IOException) when (attempt < Attempts) { Thread.Sleep(40); }   // e.g. a virus scanner is reading it
+                    }
+                }
+                catch
+                {
+                    try { File.Delete(temporary); } catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { }
+                    throw;
                 }
             }
         }
@@ -128,6 +142,36 @@ namespace WindowKitty
             object value;
             return item.TryGetValue(name, out value) ? value : null;
         }
+
+        // The original values of the games exist nowhere else, so these files have a copy.
+        static string CopyOf(string path) { return path + ".bak"; }
+
+        public static void WriteOriginals(string path, object value)
+        {
+            Write(path, value);
+            Log.Try("Writing the copy of " + Path.GetFileName(path), () => Write(CopyOf(path), value));
+        }
+
+        // A damaged file is kept under another name and replaced by its copy. Without a usable copy it stays as it is, and the error is passed on.
+        public static List<Dictionary<string, object>> ReadOriginals(string path)
+        {
+            lock (OriginalsGate)
+            {
+                try
+                {
+                    if (!File.Exists(path) || !File.Exists(CopyOf(path)) || SafeFile.Read(path).Trim() != "") return ReadList(path);
+                }
+                catch (Exception error) when (IsDamaged(error) && File.Exists(CopyOf(path))) { Log.Write(Path.GetFileName(path) + " is damaged: " + Strings.Limit(error.Message, 200)); }
+                List<Dictionary<string, object>> items = ReadList(CopyOf(path));
+                File.Copy(path, path + ".damaged", true);
+                Write(path, items);
+                Log.Write(Path.GetFileName(path) + " was restored from its copy");
+                return items;
+            }
+        }
+
+        static readonly object OriginalsGate = new object();
+        static bool IsDamaged(Exception error) { return error is ArgumentException || error is InvalidOperationException || error is FormatException; }
 
         public static int? ToInt(object value)
         {

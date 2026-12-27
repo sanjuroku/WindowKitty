@@ -23,6 +23,7 @@ namespace WindowKitty
         // Subfolders with these names are parts of one game, not games of their own.
         static readonly Regex PartFolder = new Regex(@"^(bin.*|binaries|(x|win)?(32|64|86)([-_ ]?bit)?|x86_64|win.*(32|64)|windows.*|engine|games?|data|modules?|tools?|utils?|system|launcher|support|plugins?|lib|app|conf(ig)?|patch.*|update.*|extras?|bonus)$", RegexOptions.IgnoreCase);
 
+        static readonly string WindowsDrive = Path.GetPathRoot(Environment.SystemDirectory);
         public static Func<IEnumerable<string>> SteamLibraries = FindSteamLibraries;
         static Library current;
 
@@ -37,10 +38,26 @@ namespace WindowKitty
 
         public Library()
         {
-            ExtraFolders = ListFile.ExtraFolders.Entries().Where(Directory.Exists).ToList();
+            ExtraFolders = ListFile.ExtraFolders.Entries().Where(Directory.Exists).Select(FullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             ScanFolders = SteamLibraries().Select(library => library + @"\steamapps\common").Where(Directory.Exists)
                 .Concat(ExtraFolders).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(folder => folder, StringComparer.OrdinalIgnoreCase).ToList();
         }
+
+        // Without a backslash at the end, except for a whole drive: "D:" would be the current folder there.
+        static string FullPath(string folder)
+        {
+            string path = Path.GetFullPath(folder);
+            return path == Path.GetPathRoot(path) ? path : path.TrimEnd('\\');
+        }
+
+        static bool IsDrive(string folder) { return folder.EndsWith("\\"); }
+        static string Inside(string folder) { return IsDrive(folder) ? folder : folder + "\\"; }
+
+        // The user may add a folder that has a Steam library somewhere in it. Such a folder is never a game,
+        // otherwise the anti-cheat of the games in it would not be found.
+        bool HoldsScanFolder(string folder) { return ScanFolders.Any(other => other.StartsWith(Inside(folder), StringComparison.OrdinalIgnoreCase) && other.Length > folder.Length); }
+        bool IsGame(string folder) { return !IsDrive(folder) && !HoldsScanFolder(folder); }
+        static bool IsSteamLibrary(string folder) { return Path.GetFileName(folder).Equals("steamapps", StringComparison.OrdinalIgnoreCase) || Directory.Exists(folder + @"\steamapps"); }
 
         static IEnumerable<string> FindSteamLibraries()
         {
@@ -72,6 +89,7 @@ namespace WindowKitty
             return collections.GetOrAdd(folder, path =>
             {
                 if (FileSearch.HasProgram(path, SkipFile, 0)) return false;
+                if (HoldsScanFolder(path)) return !IsSteamLibrary(path);
                 List<string> games = Subfolders(path).Where(child => FileSearch.HasProgram(child, SkipFile, 4)).ToList();
                 return games.Count > 1 && !games.Any(game => PartFolder.IsMatch(Path.GetFileName(game)));
             });
@@ -87,13 +105,13 @@ namespace WindowKitty
 
         public List<string> GameFolders()
         {
-            var games = ExtraFolders.Where(folder => FileSearch.HasProgram(folder, SkipFile, 0)).ToList();   // the folder of one game
+            var games = ExtraFolders.Where(folder => IsGame(folder) && FileSearch.HasProgram(folder, SkipFile, 0)).ToList();   // the folder of one game
             foreach (string folder in ScanFolders)
             {
                 try
                 {
                     string[] children = Directory.GetDirectories(folder);
-                    games.AddRange(IsSteamFolder(folder) ? children : Expand(children));
+                    games.AddRange(IsSteamFolder(folder) ? children : Expand(children).Where(game => IsGame(game) && !ScanFolders.Contains(game, StringComparer.OrdinalIgnoreCase)));
                 }
                 catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { Log.Write("Cannot read " + folder + ": " + error.Message); }
             }
@@ -104,16 +122,17 @@ namespace WindowKitty
         public string GameOf(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
-            foreach (string folder in ScanFolders)
+            // The innermost folder counts. Not every program on the drive of Windows is a game.
+            string folder = ScanFolders.Where(item => path.StartsWith(Inside(item), StringComparison.OrdinalIgnoreCase) && !item.Equals(WindowsDrive, StringComparison.OrdinalIgnoreCase)).OrderByDescending(item => item.Length).FirstOrDefault();
+            if (folder == null) return null;
+            string[] parts = path.Substring(Inside(folder).Length).Split('\\');
+            string game = folder;
+            if (parts.Length > 1)
             {
-                if (!path.StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase)) continue;
-                string[] parts = path.Substring(folder.Length + 1).Split('\\');
-                if (parts.Length == 1) return folder;
-                string game = folder + "\\" + parts[0];
+                game = Inside(folder) + parts[0];
                 if (!IsSteamFolder(folder)) for (int i = 1; i < parts.Length - 1 && IsCollection(game); i++) game += "\\" + parts[i];
-                return game;
             }
-            return null;
+            return IsSteamFolder(folder) || IsGame(game) ? game : null;
         }
 
         // The game folder and two levels below it

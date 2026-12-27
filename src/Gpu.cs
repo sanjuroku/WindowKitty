@@ -76,7 +76,7 @@ namespace WindowKitty
                     if (!state.TryGetValue(path, out entry)) state[path] = entry = new Original { Path = path, Old = PartOf(key.GetValue(path)) };
                     entry.New = preference;
                 }
-                Json.Write(App.GpuStateFile, state.Values);
+                Json.WriteOriginals(App.GpuStateFile, state.Values);
                 Backup();
                 foreach (string path in pending) Write(key, path, preference);
                 return pending;
@@ -89,7 +89,7 @@ namespace WindowKitty
             var state = new Dictionary<string, Original>(StringComparer.OrdinalIgnoreCase);
             if (File.Exists(App.GpuStateFile))
             {
-                foreach (var item in Json.ReadList(App.GpuStateFile))
+                foreach (var item in Json.ReadOriginals(App.GpuStateFile))
                 {
                     var entry = new Original { Path = (string)item.Get("Path"), Old = item.Get("Old") as string ?? "", New = item.Get("New") as string ?? "" };
                     state[entry.Path] = entry;
@@ -113,7 +113,7 @@ namespace WindowKitty
                 Backup();
                 foreach (Original entry in state.Values) if (PartOf(key.GetValue(entry.Path)) == entry.New) Write(key, entry.Path, entry.Old);
             }
-            Json.Write(App.GpuStateFile, new object[0]);
+            Json.WriteOriginals(App.GpuStateFile, new object[0]);
             Log.Write("Restored the original GPU preferences: " + state.Count + " programs");
         }
 

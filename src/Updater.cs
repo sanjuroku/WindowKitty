@@ -32,6 +32,7 @@ namespace WindowKitty
         public static int Attempt;
         public static bool RestartNeeded;
         public static double StartSeconds = 60;   // a new version that takes longer to start counts as broken
+        const int PutBackSeconds = 30;
         const string UndoneOption = "-UpdateUndone";
         static readonly List<string> replaced = new List<string>();   // the files of the new version
         static int cleanups;
@@ -219,10 +220,19 @@ namespace WindowKitty
 
         static void PutBack()
         {
+            DateTime end = DateTime.Now.AddSeconds(PutBackSeconds);
             foreach (string target in replaced)
             {
-                File.Delete(target);
-                if (File.Exists(OldName(target))) File.Move(OldName(target), target);
+                while (true)
+                {
+                    try
+                    {
+                        File.Delete(target);
+                        if (File.Exists(OldName(target))) File.Move(OldName(target), target);
+                        break;
+                    }
+                    catch (Exception error) when ((error is IOException || error is UnauthorizedAccessException) && DateTime.Now < end) { Thread.Sleep(200); }   // a program that has just ended may still be in use, e.g. by a virus scanner
+                }
             }
         }
 

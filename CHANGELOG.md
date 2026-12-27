@@ -1,5 +1,33 @@
 # 更新记录 / 更新紀錄 / 更新履歴 / Changelog
 
+## 3.1.2 (2026-12-28)
+
+- 修复：「其他游戏文件夹」里包含 Steam 库时，可能认不出里面游戏的反作弊。
+- 修复：「其他游戏文件夹」选了整个盘（如 `D:\`）时，游戏启动后不会调整。Windows 所在的盘除外。
+- 修复：更新后新版启动失败时，偶尔没能换回旧版。
+- 游戏的原始设置多存一份，文件因断电等原因损坏时会自动恢复。
+
+---
+
+- 修正：「其他遊戲資料夾」裡包含 Steam 遊戲庫時，可能認不出裡面遊戲的反作弊。
+- 修正：「其他遊戲資料夾」選了整個磁碟（如 `D:\`）時，遊戲啟動後不會調整。Windows 所在的磁碟除外。
+- 修正：更新後新版啟動失敗時，偶爾沒能換回舊版。
+- 遊戲的原始設定多存一份，檔案因斷電等原因損壞時會自動恢復。
+
+---
+
+- 修正：「その他のゲームフォルダー」の中に Steam ライブラリがあると、そのゲームのアンチチートを認識できないことがありました。
+- 修正：「その他のゲームフォルダー」にドライブ全体（`D:\` など）を選ぶと、起動したゲームが調整されませんでした。Windows のあるドライブは対象外です。
+- 修正：更新後に新しいバージョンが起動しないとき、まれに元のバージョンに戻せないことがありました。
+- ゲームの元の設定をもう 1 部保存し、停電などでファイルが壊れたときは自動で復元します。
+
+---
+
+- Fixed: if a folder under "Other game folders" contained a Steam library, the anti-cheat of its games could be missed.
+- Fixed: if a whole drive such as `D:\` was added under "Other game folders", its games were not adjusted after they started. The Windows drive is still left out.
+- Fixed: if a new version did not start after an update, the old one was sometimes not put back.
+- The original settings of the games are stored twice, and restored automatically if the file is damaged, e.g. by a power failure.
+
 ## 3.1.1 (2026-12-28)
 
 - 修复：游戏设置写入失败或中途被打断后，还原时可能回不到最初的设置。

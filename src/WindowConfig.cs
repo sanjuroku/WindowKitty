@@ -28,7 +28,7 @@ namespace WindowKitty
         public static WindowState Load()
         {
             var state = new WindowState();
-            foreach (var item in Json.ReadList(App.WindowStateFile))
+            foreach (var item in Json.ReadOriginals(App.WindowStateFile))
             {
                 var entry = new WindowValue { Kind = (string)item.Get("Kind"), Dir = (string)item.Get("Dir"), Path = (string)item.Get("Path"), Name = (string)item.Get("Name"), Old = item.Get("Old"), New = item.Get("New"), Previous = item.Get("Previous") };
                 state[entry.Id] = entry;
@@ -38,7 +38,7 @@ namespace WindowKitty
 
         public void Save()
         {
-            Json.Write(App.WindowStateFile, Values.Select(entry =>
+            Json.WriteOriginals(App.WindowStateFile, Values.Select(entry =>
             {
                 var item = new Dictionary<string, object> { { "Kind", entry.Kind }, { "Dir", entry.Dir }, { "Path", entry.Path }, { "Name", entry.Name }, { "Old", entry.Old }, { "New", entry.New } };
                 if (entry.Previous != null) item["Previous"] = entry.Previous;
@@ -360,7 +360,7 @@ namespace WindowKitty
                 Encoding encoding;
                 string text = ReadText(entry.Path, out encoding);
                 string changed = Regex.Replace(text, "(?m)^" + entry.Name + "=" + (onlyIf == null ? @"\d+" : Regex.Escape(onlyIf.ToString())) + @"(?=\r?$)", entry.Name + "=" + value);
-                if (changed != text) File.WriteAllText(entry.Path, changed, encoding);
+                if (changed != text) SafeFile.Write(entry.Path, changed, encoding);
             }
         }
 
